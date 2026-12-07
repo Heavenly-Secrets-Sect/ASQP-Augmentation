@@ -1,0 +1,20 @@
+{
+ "in": "data/aug/cv_mvpt/vi_s123.jsonl,data/aug/cv_mvpt/vi_s2024.jsonl,data/aug/cv_mvpt/vi_s42.jsonl,data/aug/cv_mvpt/vi_s7.jsonl,data/aug/cv_mvpt/vi_s99.jsonl",
+ "vote_min": 5,
+ "consensus": false,
+ "n_max": 100000,
+ "n_views": 25,
+ "n_out": 15907,
+ "quads_out": 64615,
+ "stats": {
+  "n": 15907,
+  "kept": 15907
+ },
+ "implicit_types": {
+  "EA-EO": 56592,
+  "EA-IO": 3989,
+  "IA-EO": 3138,
+  "IA-IO": 896
+ },
+ "seed": 13
+}

@@ -1,213 +1,507 @@
 {
- "round": "am",
+ "round": "vt",
  "rounds": [
-  "am"
+  "vt"
  ],
  "budget_hours": 9.0,
  "gpus": 2,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-11-22 23:02",
+ "created": "2026-12-07 19:04",
  "sessions": [
   {
-   "session": 20,
+   "session": 1,
    "jobs": [
-    "am_laptop_p80_prop:s42",
-    "am_laptop_p80_prop:s123",
-    "am_laptop_p50_prop:s42",
-    "am_laptop_p50_prop:s123"
+    "vt_laptop_v5:s42",
+    "vt_laptop_v5:s123",
+    "vt_rest_v5:s42",
+    "vt_rest_v5:s123"
    ],
-   "est_hours": 7.85
+   "est_hours": 8.97
   },
   {
-   "session": 21,
+   "session": 2,
    "jobs": [
-    "am_laptop_p80_prop:s2024",
-    "am_laptop_p80_prop:s7",
-    "am_laptop_p50_prop:s2024",
-    "am_laptop_p50_prop:s7"
+    "vt_laptop_v5:s2024",
+    "vt_laptop_v5:s7",
+    "vt_rest_v5:s2024",
+    "vt_rest_v5:s7"
    ],
-   "est_hours": 7.85
+   "est_hours": 8.97
   },
   {
-   "session": 22,
+   "session": 3,
    "jobs": [
-    "am_laptop_p80_prop:s99",
-    "am_laptop_p80_copy:s42",
-    "am_laptop_p50_prop:s99",
-    "am_laptop_p50_copy:s42"
+    "vt_laptop_v5:s99",
+    "vt_vi_v5:s42",
+    "vt_laptop_v25:s42",
+    "vt_rest_v5:s99"
    ],
-   "est_hours": 7.85
+   "est_hours": 8.97
+  },
+  {
+   "session": 4,
+   "jobs": [
+    "vt_vi_v5:s123",
+    "vt_vi_v5:s2024",
+    "vt_laptop_v25:s123",
+    "vt_laptop_v25:s2024"
+   ],
+   "est_hours": 8.68
+  },
+  {
+   "session": 5,
+   "jobs": [
+    "vt_vi_v5:s7",
+    "vt_vi_v5:s99",
+    "vt_laptop_v25:s7",
+    "vt_laptop_v25:s99"
+   ],
+   "est_hours": 8.68
+  },
+  {
+   "session": 6,
+   "jobs": [
+    "vt_vi_v25:s42",
+    "vt_vi_v25:s123",
+    "vt_vi_v25:s2024",
+    "vt_vi_v25:s7"
+   ],
+   "est_hours": 8.3
+  },
+  {
+   "session": 7,
+   "jobs": [
+    "vt_vi_v25:s99",
+    "vt_rest_v25:s42",
+    "vt_rest_v25:s123",
+    "vt_rest_v25:s2024",
+    "vt_rest_v25:s7",
+    "vt_rest_v25:s99"
+   ],
+   "est_hours": 8.07
   }
  ],
  "jobs": {
-  "am_laptop_p50_prop:s42": {
-   "id": "am_laptop_p50_prop:s42",
-   "run": "am_laptop_p50_prop",
+  "vt_vi_v5:s42": {
+   "id": "vt_vi_v5:s42",
+   "run": "vt_vi_v5",
    "seed": 42,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p50_prop --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p50/vote.jsonl --aug_path data/aug/am/laptop/p50/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v5 --seeds 42 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v5.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 191,
+   "est_min": 312,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p50_prop/seed_42"
+    "outputs/vt_vi_v5/seed_42"
    ],
-   "done": "outputs/am_laptop_p50_prop/seed_42/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v5/seed_42/test_predictions.jsonl"
   },
-  "am_laptop_p50_prop:s123": {
-   "id": "am_laptop_p50_prop:s123",
-   "run": "am_laptop_p50_prop",
+  "vt_vi_v5:s123": {
+   "id": "vt_vi_v5:s123",
+   "run": "vt_vi_v5",
    "seed": 123,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p50_prop --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p50/vote.jsonl --aug_path data/aug/am/laptop/p50/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v5 --seeds 123 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v5.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 191,
+   "est_min": 312,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p50_prop/seed_123"
+    "outputs/vt_vi_v5/seed_123"
    ],
-   "done": "outputs/am_laptop_p50_prop/seed_123/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v5/seed_123/test_predictions.jsonl"
   },
-  "am_laptop_p50_prop:s2024": {
-   "id": "am_laptop_p50_prop:s2024",
-   "run": "am_laptop_p50_prop",
+  "vt_vi_v5:s2024": {
+   "id": "vt_vi_v5:s2024",
+   "run": "vt_vi_v5",
    "seed": 2024,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p50_prop --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p50/vote.jsonl --aug_path data/aug/am/laptop/p50/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v5 --seeds 2024 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v5.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 191,
+   "est_min": 312,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p50_prop/seed_2024"
+    "outputs/vt_vi_v5/seed_2024"
    ],
-   "done": "outputs/am_laptop_p50_prop/seed_2024/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v5/seed_2024/test_predictions.jsonl"
   },
-  "am_laptop_p50_prop:s7": {
-   "id": "am_laptop_p50_prop:s7",
-   "run": "am_laptop_p50_prop",
+  "vt_vi_v5:s7": {
+   "id": "vt_vi_v5:s7",
+   "run": "vt_vi_v5",
    "seed": 7,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p50_prop --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p50/vote.jsonl --aug_path data/aug/am/laptop/p50/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v5 --seeds 7 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v5.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 191,
+   "est_min": 312,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p50_prop/seed_7"
+    "outputs/vt_vi_v5/seed_7"
    ],
-   "done": "outputs/am_laptop_p50_prop/seed_7/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v5/seed_7/test_predictions.jsonl"
   },
-  "am_laptop_p50_prop:s99": {
-   "id": "am_laptop_p50_prop:s99",
-   "run": "am_laptop_p50_prop",
+  "vt_vi_v5:s99": {
+   "id": "vt_vi_v5:s99",
+   "run": "vt_vi_v5",
    "seed": 99,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p50_prop --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p50/vote.jsonl --aug_path data/aug/am/laptop/p50/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v5 --seeds 99 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v5.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 191,
+   "est_min": 312,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p50_prop/seed_99"
+    "outputs/vt_vi_v5/seed_99"
    ],
-   "done": "outputs/am_laptop_p50_prop/seed_99/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v5/seed_99/test_predictions.jsonl"
   },
-  "am_laptop_p50_copy:s42": {
-   "id": "am_laptop_p50_copy:s42",
-   "run": "am_laptop_p50_copy",
+  "vt_vi_v25:s42": {
+   "id": "vt_vi_v25:s42",
+   "run": "vt_vi_v25",
    "seed": 42,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p50_copy --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p50/copy.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v25 --seeds 42 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v25.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 191,
+   "est_min": 249,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p50_copy/seed_42"
+    "outputs/vt_vi_v25/seed_42"
    ],
-   "done": "outputs/am_laptop_p50_copy/seed_42/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v25/seed_42/test_predictions.jsonl"
   },
-  "am_laptop_p80_prop:s42": {
-   "id": "am_laptop_p80_prop:s42",
-   "run": "am_laptop_p80_prop",
-   "seed": 42,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p80_prop --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p80/vote.jsonl --aug_path data/aug/am/laptop/p80/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 280,
-   "after": [],
-   "outputs": [
-    "outputs/am_laptop_p80_prop/seed_42"
-   ],
-   "done": "outputs/am_laptop_p80_prop/seed_42/test_predictions.jsonl"
-  },
-  "am_laptop_p80_prop:s123": {
-   "id": "am_laptop_p80_prop:s123",
-   "run": "am_laptop_p80_prop",
+  "vt_vi_v25:s123": {
+   "id": "vt_vi_v25:s123",
+   "run": "vt_vi_v25",
    "seed": 123,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p80_prop --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p80/vote.jsonl --aug_path data/aug/am/laptop/p80/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v25 --seeds 123 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v25.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 280,
+   "est_min": 249,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p80_prop/seed_123"
+    "outputs/vt_vi_v25/seed_123"
    ],
-   "done": "outputs/am_laptop_p80_prop/seed_123/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v25/seed_123/test_predictions.jsonl"
   },
-  "am_laptop_p80_prop:s2024": {
-   "id": "am_laptop_p80_prop:s2024",
-   "run": "am_laptop_p80_prop",
+  "vt_vi_v25:s2024": {
+   "id": "vt_vi_v25:s2024",
+   "run": "vt_vi_v25",
    "seed": 2024,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p80_prop --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p80/vote.jsonl --aug_path data/aug/am/laptop/p80/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v25 --seeds 2024 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v25.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 280,
+   "est_min": 249,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p80_prop/seed_2024"
+    "outputs/vt_vi_v25/seed_2024"
    ],
-   "done": "outputs/am_laptop_p80_prop/seed_2024/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v25/seed_2024/test_predictions.jsonl"
   },
-  "am_laptop_p80_prop:s7": {
-   "id": "am_laptop_p80_prop:s7",
-   "run": "am_laptop_p80_prop",
+  "vt_vi_v25:s7": {
+   "id": "vt_vi_v25:s7",
+   "run": "vt_vi_v25",
    "seed": 7,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p80_prop --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p80/vote.jsonl --aug_path data/aug/am/laptop/p80/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v25 --seeds 7 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v25.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 280,
+   "est_min": 249,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p80_prop/seed_7"
+    "outputs/vt_vi_v25/seed_7"
    ],
-   "done": "outputs/am_laptop_p80_prop/seed_7/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v25/seed_7/test_predictions.jsonl"
   },
-  "am_laptop_p80_prop:s99": {
-   "id": "am_laptop_p80_prop:s99",
-   "run": "am_laptop_p80_prop",
+  "vt_vi_v25:s99": {
+   "id": "vt_vi_v25:s99",
+   "run": "vt_vi_v25",
    "seed": 99,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p80_prop --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p80/vote.jsonl --aug_path data/aug/am/laptop/p80/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_vi_v25 --seeds 99 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/vt_vi_v25.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 280,
+   "est_min": 249,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p80_prop/seed_99"
+    "outputs/vt_vi_v25/seed_99"
    ],
-   "done": "outputs/am_laptop_p80_prop/seed_99/test_predictions.jsonl"
+   "done": "outputs/vt_vi_v25/seed_99/test_predictions.jsonl"
   },
-  "am_laptop_p80_copy:s42": {
-   "id": "am_laptop_p80_copy:s42",
-   "run": "am_laptop_p80_copy",
+  "vt_rest_v5:s42": {
+   "id": "vt_rest_v5:s42",
+   "run": "vt_rest_v5",
    "seed": 42,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/am_laptop_p80_copy --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/am/laptop/p80/copy.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v5 --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v5.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 280,
+   "est_min": 165,
    "after": [],
    "outputs": [
-    "outputs/am_laptop_p80_copy/seed_42"
+    "outputs/vt_rest_v5/seed_42"
    ],
-   "done": "outputs/am_laptop_p80_copy/seed_42/test_predictions.jsonl"
+   "done": "outputs/vt_rest_v5/seed_42/test_predictions.jsonl"
+  },
+  "vt_rest_v5:s123": {
+   "id": "vt_rest_v5:s123",
+   "run": "vt_rest_v5",
+   "seed": 123,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v5 --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v5.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 165,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v5/seed_123"
+   ],
+   "done": "outputs/vt_rest_v5/seed_123/test_predictions.jsonl"
+  },
+  "vt_rest_v5:s2024": {
+   "id": "vt_rest_v5:s2024",
+   "run": "vt_rest_v5",
+   "seed": 2024,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v5 --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v5.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 165,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v5/seed_2024"
+   ],
+   "done": "outputs/vt_rest_v5/seed_2024/test_predictions.jsonl"
+  },
+  "vt_rest_v5:s7": {
+   "id": "vt_rest_v5:s7",
+   "run": "vt_rest_v5",
+   "seed": 7,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v5 --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v5.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 165,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v5/seed_7"
+   ],
+   "done": "outputs/vt_rest_v5/seed_7/test_predictions.jsonl"
+  },
+  "vt_rest_v5:s99": {
+   "id": "vt_rest_v5:s99",
+   "run": "vt_rest_v5",
+   "seed": 99,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v5 --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v5.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 165,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v5/seed_99"
+   ],
+   "done": "outputs/vt_rest_v5/seed_99/test_predictions.jsonl"
+  },
+  "vt_rest_v25:s42": {
+   "id": "vt_rest_v25:s42",
+   "run": "vt_rest_v25",
+   "seed": 42,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v25 --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v25.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 121,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v25/seed_42"
+   ],
+   "done": "outputs/vt_rest_v25/seed_42/test_predictions.jsonl"
+  },
+  "vt_rest_v25:s123": {
+   "id": "vt_rest_v25:s123",
+   "run": "vt_rest_v25",
+   "seed": 123,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v25 --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v25.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 121,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v25/seed_123"
+   ],
+   "done": "outputs/vt_rest_v25/seed_123/test_predictions.jsonl"
+  },
+  "vt_rest_v25:s2024": {
+   "id": "vt_rest_v25:s2024",
+   "run": "vt_rest_v25",
+   "seed": 2024,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v25 --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v25.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 121,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v25/seed_2024"
+   ],
+   "done": "outputs/vt_rest_v25/seed_2024/test_predictions.jsonl"
+  },
+  "vt_rest_v25:s7": {
+   "id": "vt_rest_v25:s7",
+   "run": "vt_rest_v25",
+   "seed": 7,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v25 --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v25.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 121,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v25/seed_7"
+   ],
+   "done": "outputs/vt_rest_v25/seed_7/test_predictions.jsonl"
+  },
+  "vt_rest_v25:s99": {
+   "id": "vt_rest_v25:s99",
+   "run": "vt_rest_v25",
+   "seed": 99,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_rest_v25 --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/vt_rest_v25.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 121,
+   "after": [],
+   "outputs": [
+    "outputs/vt_rest_v25/seed_99"
+   ],
+   "done": "outputs/vt_rest_v25/seed_99/test_predictions.jsonl"
+  },
+  "vt_laptop_v5:s42": {
+   "id": "vt_laptop_v5:s42",
+   "run": "vt_laptop_v5",
+   "seed": 42,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v5 --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v5.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 373,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v5/seed_42"
+   ],
+   "done": "outputs/vt_laptop_v5/seed_42/test_predictions.jsonl"
+  },
+  "vt_laptop_v5:s123": {
+   "id": "vt_laptop_v5:s123",
+   "run": "vt_laptop_v5",
+   "seed": 123,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v5 --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v5.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 373,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v5/seed_123"
+   ],
+   "done": "outputs/vt_laptop_v5/seed_123/test_predictions.jsonl"
+  },
+  "vt_laptop_v5:s2024": {
+   "id": "vt_laptop_v5:s2024",
+   "run": "vt_laptop_v5",
+   "seed": 2024,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v5 --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v5.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 373,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v5/seed_2024"
+   ],
+   "done": "outputs/vt_laptop_v5/seed_2024/test_predictions.jsonl"
+  },
+  "vt_laptop_v5:s7": {
+   "id": "vt_laptop_v5:s7",
+   "run": "vt_laptop_v5",
+   "seed": 7,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v5 --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v5.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 373,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v5/seed_7"
+   ],
+   "done": "outputs/vt_laptop_v5/seed_7/test_predictions.jsonl"
+  },
+  "vt_laptop_v5:s99": {
+   "id": "vt_laptop_v5:s99",
+   "run": "vt_laptop_v5",
+   "seed": 99,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v5 --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v5.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 373,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v5/seed_99"
+   ],
+   "done": "outputs/vt_laptop_v5/seed_99/test_predictions.jsonl"
+  },
+  "vt_laptop_v25:s42": {
+   "id": "vt_laptop_v25:s42",
+   "run": "vt_laptop_v25",
+   "seed": 42,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v25 --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v25.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 209,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v25/seed_42"
+   ],
+   "done": "outputs/vt_laptop_v25/seed_42/test_predictions.jsonl"
+  },
+  "vt_laptop_v25:s123": {
+   "id": "vt_laptop_v25:s123",
+   "run": "vt_laptop_v25",
+   "seed": 123,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v25 --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v25.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 209,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v25/seed_123"
+   ],
+   "done": "outputs/vt_laptop_v25/seed_123/test_predictions.jsonl"
+  },
+  "vt_laptop_v25:s2024": {
+   "id": "vt_laptop_v25:s2024",
+   "run": "vt_laptop_v25",
+   "seed": 2024,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v25 --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v25.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 209,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v25/seed_2024"
+   ],
+   "done": "outputs/vt_laptop_v25/seed_2024/test_predictions.jsonl"
+  },
+  "vt_laptop_v25:s7": {
+   "id": "vt_laptop_v25:s7",
+   "run": "vt_laptop_v25",
+   "seed": 7,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v25 --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v25.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 209,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v25/seed_7"
+   ],
+   "done": "outputs/vt_laptop_v25/seed_7/test_predictions.jsonl"
+  },
+  "vt_laptop_v25:s99": {
+   "id": "vt_laptop_v25:s99",
+   "run": "vt_laptop_v25",
+   "seed": 99,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/vt_laptop_v25 --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/vt_laptop_v25.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "examples": null,
+   "est_min": 209,
+   "after": [],
+   "outputs": [
+    "outputs/vt_laptop_v25/seed_99"
+   ],
+   "done": "outputs/vt_laptop_v25/seed_99/test_predictions.jsonl"
   }
  }
 }

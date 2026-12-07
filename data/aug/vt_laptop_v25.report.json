@@ -1,0 +1,21 @@
+{
+ "in": "data/aug/cv_mvpt/laptop_s123.jsonl,data/aug/cv_mvpt/laptop_s2024.jsonl,data/aug/cv_mvpt/laptop_s42.jsonl,data/aug/cv_mvpt/laptop_s7.jsonl,data/aug/cv_mvpt/laptop_s99.jsonl",
+ "vote_min": 25,
+ "consensus": false,
+ "n_max": 100000,
+ "n_views": 25,
+ "n_out": 6086,
+ "quads_out": 6736,
+ "stats": {
+  "n": 21095,
+  "no grounded majority quad": 15009,
+  "kept": 6086
+ },
+ "implicit_types": {
+  "EA-EO": 4103,
+  "EA-IO": 996,
+  "IA-EO": 1485,
+  "IA-IO": 152
+ },
+ "seed": 13
+}

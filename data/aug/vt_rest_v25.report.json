@@ -1,0 +1,21 @@
+{
+ "in": "data/aug/cv_mvpt/rest_s123.jsonl,data/aug/cv_mvpt/rest_s2024.jsonl,data/aug/cv_mvpt/rest_s42.jsonl,data/aug/cv_mvpt/rest_s7.jsonl,data/aug/cv_mvpt/rest_s99.jsonl",
+ "vote_min": 25,
+ "consensus": false,
+ "n_max": 100000,
+ "n_views": 25,
+ "n_out": 7127,
+ "quads_out": 10334,
+ "stats": {
+  "n": 11511,
+  "no grounded majority quad": 4384,
+  "kept": 7127
+ },
+ "implicit_types": {
+  "EA-EO": 9028,
+  "IA-EO": 814,
+  "EA-IO": 409,
+  "IA-IO": 83
+ },
+ "seed": 13
+}
