@@ -1,0 +1,21 @@
+{
+ "in": "data/aug/cv_mvpt/laptop_s42.jsonl",
+ "vote_min": "majority",
+ "consensus": false,
+ "n_max": 100000,
+ "n_views": 5,
+ "n_out": 20133,
+ "quads_out": 28055,
+ "stats": {
+  "n": 21095,
+  "no grounded majority quad": 962,
+  "kept": 20133
+ },
+ "implicit_types": {
+  "EA-EO": 18530,
+  "IA-IO": 691,
+  "EA-IO": 4808,
+  "IA-EO": 4026
+ },
+ "seed": 13
+}

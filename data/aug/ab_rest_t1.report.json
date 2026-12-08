@@ -1,0 +1,21 @@
+{
+ "in": "data/aug/cv_mvpt/rest_s42.jsonl",
+ "vote_min": "majority",
+ "consensus": false,
+ "n_max": 100000,
+ "n_views": 5,
+ "n_out": 11367,
+ "quads_out": 21698,
+ "stats": {
+  "n": 11511,
+  "no grounded majority quad": 144,
+  "kept": 11367
+ },
+ "implicit_types": {
+  "EA-EO": 17259,
+  "IA-EO": 2269,
+  "IA-IO": 500,
+  "EA-IO": 1670
+ },
+ "seed": 13
+}
