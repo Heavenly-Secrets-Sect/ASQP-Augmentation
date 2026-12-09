@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/acos_rest_pool_train.jsonl",
+ "texts_in": 11511,
+ "texts_out": 11228,
+ "quads_out": 19597,
+ "dropped_ungrounded": 226,
+ "invalid_tuples": 55,
+ "model": "gpt-4.1-mini-2025-04-14"
+}

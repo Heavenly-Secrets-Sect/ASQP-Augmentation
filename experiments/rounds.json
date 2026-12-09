@@ -900,6 +900,16 @@
         {"run": "ab_laptop_deford", "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/cv_laptop_vote.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --batch_size 8 --grad_accum 2", "seeds": [42, 123, 2024, 7, 99], "est_min": 340},
         {"run": "ab_laptop_plain", "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ac_laptop_ens.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2", "seeds": [42, 123, 2024, 7, 99], "est_min": 351}
       ]
+    },
+    "ll": {
+      "goal": "LLM-LABELLED POOL vs CONSENSUS VOTE (pre-registered 2026-12-10, before any ll run; also recorded in notes). GPT-4.1-mini (10-shot, shot seed 42, temperature 0, src/llm_asqp.py label) labels the same filtered pool that the 5 MvP teachers voted on; quads kept if their explicit spans occur in the text (as the vote) -> data/aug/ll_<d>_gpt.jsonl. Arm ll_<d>_gptlab = gold + GPT-labelled pool + ADA joint, text order, the proposed student's configuration (batch 8 x 2, lr 1e-4), seeds A. PRIMARY: proposed (cv_<d>_v2, 25-view vote) vs ll_<d>_gptlab, two-sided Welch on per-seed test quad F1, Holm over 3 datasets. SECONDARY: gptlab vs unaugmented; label statistics of the two pools. The direct GPT baselines (zero-shot, 10-shot x 3 shot seeds) are local runs reported alongside.",
+      "openai_key": "no",
+      "status": "planned 2026-12-10",
+      "targets": [
+        {"run": "ll_vi_gptlab", "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ll_vi_gpt.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2", "seeds": [42, 123, 2024, 7, 99], "est_min": 300},
+        {"run": "ll_rest_gptlab", "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ll_rest_gpt.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2", "seeds": [42, 123, 2024, 7, 99], "est_min": 150},
+        {"run": "ll_laptop_gptlab", "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ll_laptop_gpt.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2", "seeds": [42, 123, 2024, 7, 99], "est_min": 330}
+      ]
     }
   }
 }

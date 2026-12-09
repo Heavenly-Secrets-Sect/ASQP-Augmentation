@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/st_pool_train.jsonl",
+ "texts_in": 15907,
+ "texts_out": 15884,
+ "quads_out": 51489,
+ "dropped_ungrounded": 736,
+ "invalid_tuples": 79,
+ "model": "gpt-4.1-mini-2025-04-14"
+}

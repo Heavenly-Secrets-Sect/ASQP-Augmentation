@@ -1,147 +1,183 @@
 {
- "round": "ecv",
+ "round": "ll",
  "rounds": [
-  "ecv"
+  "ll"
  ],
  "budget_hours": 9.0,
  "gpus": 2,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-09 18:03",
+ "created": "2026-12-10 02:03",
  "sessions": [
   {
-   "session": 5,
+   "session": 1,
    "jobs": [
-    "ecv_vi_vote:s42",
-    "ecv_vi_vote:s123",
-    "ecv_vi_vote:s2024",
-    "ecv_vi_vote:s7",
-    "ecv_vi_vote:s99",
-    "ecv_vi_vote:s11",
-    "ecv_vi_vote:s13",
-    "ecv_vi_vote:s17"
+    "ll_vi_gptlab:s42",
+    "ll_vi_gptlab:s123",
+    "ll_rest_gptlab:s42",
+    "ll_rest_gptlab:s123"
    ],
-   "est_hours": 8.33
+   "est_hours": 7.5
   },
   {
-   "session": 6,
+   "session": 2,
    "jobs": [
-    "ecv_vi_vote:s19",
-    "ecv_vi_vote:s23"
+    "ll_vi_gptlab:s2024",
+    "ll_vi_gptlab:s7",
+    "ll_rest_gptlab:s2024",
+    "ll_rest_gptlab:s7"
    ],
-   "est_hours": 2.08
+   "est_hours": 7.5
+  },
+  {
+   "session": 3,
+   "jobs": [
+    "ll_vi_gptlab:s99",
+    "ll_rest_gptlab:s99"
+   ],
+   "est_hours": 5.0
   }
  ],
  "jobs": {
-  "ecv_vi_vote:s42": {
-   "id": "ecv_vi_vote:s42",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 42 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_42"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_42/test_predictions.jsonl",
+  "ll_vi_gptlab:s42": {
+   "id": "ll_vi_gptlab:s42",
+   "run": "ll_vi_gptlab",
+   "seed": 42,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_vi_gptlab --seeds 42 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ll_vi_gpt.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 300,
+   "after": [],
+   "outputs": [
+    "outputs/ll_vi_gptlab/seed_42"
+   ],
+   "done": "outputs/ll_vi_gptlab/seed_42/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s123": {
-   "id": "ecv_vi_vote:s123",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 123 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_123"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_123/test_predictions.jsonl",
+  "ll_vi_gptlab:s123": {
+   "id": "ll_vi_gptlab:s123",
+   "run": "ll_vi_gptlab",
+   "seed": 123,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_vi_gptlab --seeds 123 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ll_vi_gpt.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 300,
+   "after": [],
+   "outputs": [
+    "outputs/ll_vi_gptlab/seed_123"
+   ],
+   "done": "outputs/ll_vi_gptlab/seed_123/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s2024": {
-   "id": "ecv_vi_vote:s2024",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 2024 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_2024"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_2024/test_predictions.jsonl",
+  "ll_vi_gptlab:s2024": {
+   "id": "ll_vi_gptlab:s2024",
+   "run": "ll_vi_gptlab",
+   "seed": 2024,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_vi_gptlab --seeds 2024 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ll_vi_gpt.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 300,
+   "after": [],
+   "outputs": [
+    "outputs/ll_vi_gptlab/seed_2024"
+   ],
+   "done": "outputs/ll_vi_gptlab/seed_2024/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s7": {
-   "id": "ecv_vi_vote:s7",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 7 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_7"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_7/test_predictions.jsonl",
+  "ll_vi_gptlab:s7": {
+   "id": "ll_vi_gptlab:s7",
+   "run": "ll_vi_gptlab",
+   "seed": 7,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_vi_gptlab --seeds 7 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ll_vi_gpt.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 300,
+   "after": [],
+   "outputs": [
+    "outputs/ll_vi_gptlab/seed_7"
+   ],
+   "done": "outputs/ll_vi_gptlab/seed_7/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s99": {
-   "id": "ecv_vi_vote:s99",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 99 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_99"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_99/test_predictions.jsonl",
+  "ll_vi_gptlab:s99": {
+   "id": "ll_vi_gptlab:s99",
+   "run": "ll_vi_gptlab",
+   "seed": 99,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_vi_gptlab --seeds 99 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ll_vi_gpt.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 300,
+   "after": [],
+   "outputs": [
+    "outputs/ll_vi_gptlab/seed_99"
+   ],
+   "done": "outputs/ll_vi_gptlab/seed_99/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s11": {
-   "id": "ecv_vi_vote:s11",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 11 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_11"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_11/test_predictions.jsonl",
+  "ll_rest_gptlab:s42": {
+   "id": "ll_rest_gptlab:s42",
+   "run": "ll_rest_gptlab",
+   "seed": 42,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_rest_gptlab --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ll_rest_gpt.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 150,
+   "after": [],
+   "outputs": [
+    "outputs/ll_rest_gptlab/seed_42"
+   ],
+   "done": "outputs/ll_rest_gptlab/seed_42/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s13": {
-   "id": "ecv_vi_vote:s13",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 13 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_13"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_13/test_predictions.jsonl",
+  "ll_rest_gptlab:s123": {
+   "id": "ll_rest_gptlab:s123",
+   "run": "ll_rest_gptlab",
+   "seed": 123,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_rest_gptlab --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ll_rest_gpt.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 150,
+   "after": [],
+   "outputs": [
+    "outputs/ll_rest_gptlab/seed_123"
+   ],
+   "done": "outputs/ll_rest_gptlab/seed_123/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s17": {
-   "id": "ecv_vi_vote:s17",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 17 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_17"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_17/test_predictions.jsonl",
+  "ll_rest_gptlab:s2024": {
+   "id": "ll_rest_gptlab:s2024",
+   "run": "ll_rest_gptlab",
+   "seed": 2024,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_rest_gptlab --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ll_rest_gpt.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 150,
+   "after": [],
+   "outputs": [
+    "outputs/ll_rest_gptlab/seed_2024"
+   ],
+   "done": "outputs/ll_rest_gptlab/seed_2024/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s19": {
-   "id": "ecv_vi_vote:s19",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 19 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_19"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_19/test_predictions.jsonl",
+  "ll_rest_gptlab:s7": {
+   "id": "ll_rest_gptlab:s7",
+   "run": "ll_rest_gptlab",
+   "seed": 7,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_rest_gptlab --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ll_rest_gpt.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 150,
+   "after": [],
+   "outputs": [
+    "outputs/ll_rest_gptlab/seed_7"
+   ],
+   "done": "outputs/ll_rest_gptlab/seed_7/test_predictions.jsonl"
   },
-  "ecv_vi_vote:s23": {
-   "id": "ecv_vi_vote:s23",
-   "command": "python -u src/train_extract_classify.py --output_dir outputs/ecv_vi_vote --seeds 23 --lang vi --train_path data/restaurant_v1/train.jsonl --dev_path data/restaurant_v1/dev.jsonl --test_path data/restaurant_v1/test.jsonl --aug_path data/aug/cv_vi_vote.jsonl",
-   "est_min": 125,
-   "outputs": [
-    "outputs/ecv_vi_vote/seed_23"
-   ],
-   "done": "outputs/ecv_vi_vote/seed_23/test_predictions.jsonl",
+  "ll_rest_gptlab:s99": {
+   "id": "ll_rest_gptlab:s99",
+   "run": "ll_rest_gptlab",
+   "seed": 99,
+   "aug": null,
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_rest_gptlab --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ll_rest_gpt.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "after": []
+   "est_min": 150,
+   "after": [],
+   "outputs": [
+    "outputs/ll_rest_gptlab/seed_99"
+   ],
+   "done": "outputs/ll_rest_gptlab/seed_99/test_predictions.jsonl"
   }
  }
 }
