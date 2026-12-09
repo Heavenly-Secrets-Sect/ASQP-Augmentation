@@ -57,3 +57,6 @@ data/aug/st_inner/scored.jsonl
 data/aug/syn_infill_s0.jsonl
 data/aug/syn_infill_s1.jsonl
 data/subsets/*/f*/labels/
+
+# manuscript (unpublished; kept out of the public repo, like ACSA)
+paper/
