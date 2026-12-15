@@ -230,9 +230,26 @@ def month_spend(fp=None):
     return total
 
 
+_LOC_CHECKED = []
+
+
+def check_egress():
+    """With OPENAI_REQUIRE_LOC set (e.g. SG), stop unless OpenAI's edge sees this machine in that country (checked once
+    per process via the Cloudflare trace of api.openai.com); without it, nothing is checked."""
+    want = os.environ.get("OPENAI_REQUIRE_LOC", "").strip().upper()
+    if not want or _LOC_CHECKED:
+        return
+    trace = urllib.request.urlopen("https://api.openai.com/cdn-cgi/trace", timeout=15).read().decode()
+    loc = dict(line.split("=", 1) for line in trace.splitlines() if "=" in line).get("loc", "?")
+    if loc != want:
+        raise SystemExit(f"egress location {loc} != OPENAI_REQUIRE_LOC={want}: stopped before any OpenAI call")
+    _LOC_CHECKED.append(loc)
+
+
 def openai_chat(model, prompt, temperature):
     if model not in PRICES:
         raise SystemExit(f"no price for {model} in quadra.PRICES: add it before spending")
+    check_egress()
     cap, spent = float(os.environ.get("OPENAI_MAX_USD", "10")), month_spend()
     if spent >= cap:
         raise SystemExit(f"OpenAI spend this month for this key ${spent:.2f} >= cap OPENAI_MAX_USD=${cap:.2f}: stopped "
