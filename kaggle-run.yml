@@ -26,6 +26,7 @@ offline:
     - google/gemma/transformers/7b/2
     - qwen-lm/qwen2.5/transformers/14b-instruct/1
   rtx_only_models: [phobert]
+  classes: [rtx]               # Qwen-14B (28 GB bf16) does not fit one T4: this round only goes to RTX accounts
 
 # run_kaggle.sh tự `pip install -r requirements.txt` và chặn host không có GPU.
 setup: ""
