@@ -16,7 +16,7 @@ est_hours: 7.0
 # generalist-gaming-agent, t4 -> T4 x2; queue/inactive không nhận. Code đọc từ dataset asqp-code-<sha7> (workflow tạo lúc release), model từ Kaggle Models.
 offline:
   code_dataset: kit2003/asqp-code-{sha7}
-  readers: [hectors18]
+  readers: [hectors18, vqb2004, tplouis, kitkit123123123123, kit2k3]
   datasets: [kit2003/asqp-wheels, kit2003/asqp-wheels-llm]
   models:
     - kit2003/t5-base/transformers/default/1
