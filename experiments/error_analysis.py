@@ -24,7 +24,7 @@ def kind(q, others):
     """Type of an unmatched quad q given the quads of the other side in the same review."""
     if not others:
         return "missing/spurious"
-    best = max(others, key=lambda o: sum(a == b for a, b in zip(q, o)))
+    best = max(sorted(others), key=lambda o: sum(a == b for a, b in zip(q, o)))  # sorted: ties broken the same way on every run
     diff = [f for f, a, b in zip(FIELDS, q, best) if a != b]
     return diff[0] if len(diff) == 1 else ("two or more elements" if diff else "duplicate")
 
