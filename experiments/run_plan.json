@@ -1,31 +1,31 @@
 {
- "round": "li",
+ "round": "lp",
  "rounds": [
-  "li"
+  "lp"
  ],
  "budget_hours": 10.5,
  "gpus": 2,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-20 15:02",
+ "created": "2026-12-20 15:40",
  "sessions": [
   {
    "session": 1,
    "jobs": [
-    "li_pilot_vi"
+    "lp_qwen14b_rest300"
    ],
-   "est_hours": 7.0
+   "est_hours": 1.5
   }
  ],
  "jobs": {
-  "li_pilot_vi": {
-   "id": "li_pilot_vi",
-   "command": "python -u llm/pipeline.py run --datasets vi --only vi_none,vi_prop --seeds 42 --model $KM_GEMMA7B --offline 1 --no_pack",
-   "est_min": 420,
+  "lp_qwen14b_rest300": {
+   "id": "lp_qwen14b_rest300",
+   "command": "mkdir -p outputs/ls_pilot && head -300 data/aug/acos_rest_pool_train.jsonl > outputs/ls_pilot/in300.jsonl && python -u src/llm_asqp.py label --dataset rest --in outputs/ls_pilot/in300.jsonl --out outputs/ls_pilot/qwen14b_rest300.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16",
+   "est_min": 90,
    "outputs": [
-    "outputs/llm"
+    "outputs/ls_pilot"
    ],
-   "done": "outputs/llm/vi_prop/seed_42/metrics.json",
+   "done": "outputs/ls_pilot/qwen14b_rest300.report.json",
    "examples": null,
    "after": []
   }

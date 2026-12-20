@@ -926,6 +926,22 @@
           "done": "outputs/llm/vi_prop/seed_42/metrics.json"
         }
       ]
+    },
+    "lp": {
+      "goal": "LABELLER PILOT (Study 1 of notes/PREREG_llm_study_2026-12-20.md; timing and output-format check only, no model is trained and no test data is touched): Qwen2.5-14B-Instruct labels the first 300 texts of the ACOS Rest pool with the prompt of src/llm_asqp.py (10 shots, shot seed 42, greedy), on the RTX Pro 6000. Measures texts per second and the share of invalid / ungrounded quads so the labelling budget of the pre-registration can be fixed. The output is not used as a training pool.",
+      "openai_key": false,
+      "status": "pilot",
+      "targets": [
+        {
+          "id": "lp_qwen14b_rest300",
+          "command": "mkdir -p outputs/ls_pilot && head -300 data/aug/acos_rest_pool_train.jsonl > outputs/ls_pilot/in300.jsonl && python -u src/llm_asqp.py label --dataset rest --in outputs/ls_pilot/in300.jsonl --out outputs/ls_pilot/qwen14b_rest300.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16",
+          "est_min": 90,
+          "outputs": [
+            "outputs/ls_pilot"
+          ],
+          "done": "outputs/ls_pilot/qwen14b_rest300.report.json"
+        }
+      ]
     }
   }
 }
