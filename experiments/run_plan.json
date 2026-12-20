@@ -1,31 +1,53 @@
 {
- "round": "lp",
+ "round": "lsa",
  "rounds": [
-  "lp"
+  "lsa"
  ],
  "budget_hours": 10.5,
  "gpus": 2,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-20 15:40",
+ "created": "2026-12-20 22:05",
  "sessions": [
   {
    "session": 1,
    "jobs": [
-    "lp_qwen14b_rest300"
+    "ls_q14",
+    "ls_g7"
    ],
-   "est_hours": 1.5
+   "est_hours": 3.83
   }
  ],
  "jobs": {
-  "lp_qwen14b_rest300": {
-   "id": "lp_qwen14b_rest300",
-   "command": "mkdir -p outputs/ls_pilot && head -300 data/aug/acos_rest_pool_train.jsonl > outputs/ls_pilot/in300.jsonl && python -u src/llm_asqp.py label --dataset rest --in outputs/ls_pilot/in300.jsonl --out outputs/ls_pilot/qwen14b_rest300.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16",
-   "est_min": 90,
+  "ls_q14": {
+   "id": "ls_q14",
+   "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16",
+   "est_min": 230,
    "outputs": [
-    "outputs/ls_pilot"
+    "data/aug/ls_vi_q14.jsonl",
+    "data/aug/ls_vi_q14.report.json",
+    "data/aug/ls_rest_q14.jsonl",
+    "data/aug/ls_rest_q14.report.json",
+    "data/aug/ls_laptop_q14.jsonl",
+    "data/aug/ls_laptop_q14.report.json"
    ],
-   "done": "outputs/ls_pilot/qwen14b_rest300.report.json",
+   "done": "data/aug/ls_laptop_q14.report.json",
+   "examples": null,
+   "after": []
+  },
+  "ls_g7": {
+   "id": "ls_g7",
+   "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_g7.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 32 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_g7.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 32 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_g7.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 32",
+   "est_min": 160,
+   "outputs": [
+    "data/aug/ls_vi_g7.jsonl",
+    "data/aug/ls_vi_g7.report.json",
+    "data/aug/ls_rest_g7.jsonl",
+    "data/aug/ls_rest_g7.report.json",
+    "data/aug/ls_laptop_g7.jsonl",
+    "data/aug/ls_laptop_g7.report.json"
+   ],
+   "done": "data/aug/ls_laptop_g7.report.json",
    "examples": null,
    "after": []
   }

@@ -942,6 +942,76 @@
           "done": "outputs/ls_pilot/qwen14b_rest300.report.json"
         }
       ]
+    },
+    "lsa": {
+      "goal": "LLM LABELLERS, STUDY 1 labelling stage (notes/PREREG_llm_study_2026-12-20.md; only train-side pool texts are labelled, no test data and no training here): Qwen2.5-14B-Instruct and Gemma-7B-it label the whole filtered pool (Vi 15,907, Rest 11,511, Laptop 21,095 texts, the pool of round ll) with the prompt of src/llm_asqp.py (10 shots, shot seed 42, greedy, same grounding filter as the vote) -> data/aug/ls_<d>_<labeller>.jsonl. The student runs on these pools are a later round. Two sessions of at most about 10 h so that few accounts are held; the jobs of a session share one RTX Pro 6000.",
+      "openai_key": false,
+      "status": "planned",
+      "targets": [
+        {
+          "id": "ls_q14",
+          "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16",
+          "est_min": 230,
+          "outputs": [
+            "data/aug/ls_vi_q14.jsonl",
+            "data/aug/ls_vi_q14.report.json",
+            "data/aug/ls_rest_q14.jsonl",
+            "data/aug/ls_rest_q14.report.json",
+            "data/aug/ls_laptop_q14.jsonl",
+            "data/aug/ls_laptop_q14.report.json"
+          ],
+          "done": "data/aug/ls_laptop_q14.report.json"
+        },
+        {
+          "id": "ls_g7",
+          "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_g7.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 32 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_g7.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 32 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_g7.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 32",
+          "est_min": 160,
+          "outputs": [
+            "data/aug/ls_vi_g7.jsonl",
+            "data/aug/ls_vi_g7.report.json",
+            "data/aug/ls_rest_g7.jsonl",
+            "data/aug/ls_rest_g7.report.json",
+            "data/aug/ls_laptop_g7.jsonl",
+            "data/aug/ls_laptop_g7.report.json"
+          ],
+          "done": "data/aug/ls_laptop_g7.report.json"
+        }
+      ]
+    },
+    "lsb": {
+      "goal": "LLM LABELLERS, STUDY 1 labelling stage (notes/PREREG_llm_study_2026-12-20.md; only train-side pool texts are labelled, no test data and no training here): Qwen2.5-32B-Instruct and Llama-3.1-8B-Instruct label the whole filtered pool (Vi 15,907, Rest 11,511, Laptop 21,095 texts, the pool of round ll) with the prompt of src/llm_asqp.py (10 shots, shot seed 42, greedy, same grounding filter as the vote) -> data/aug/ls_<d>_<labeller>.jsonl. The student runs on these pools are a later round. Two sessions of at most about 10 h so that few accounts are held; the jobs of a session share one RTX Pro 6000.",
+      "openai_key": false,
+      "status": "planned",
+      "targets": [
+        {
+          "id": "ls_q32",
+          "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16",
+          "est_min": 480,
+          "outputs": [
+            "data/aug/ls_vi_q32.jsonl",
+            "data/aug/ls_vi_q32.report.json",
+            "data/aug/ls_rest_q32.jsonl",
+            "data/aug/ls_rest_q32.report.json",
+            "data/aug/ls_laptop_q32.jsonl",
+            "data/aug/ls_laptop_q32.report.json"
+          ],
+          "done": "data/aug/ls_laptop_q32.report.json"
+        },
+        {
+          "id": "ls_l8",
+          "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_l8.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_LLAMA8B --hf_batch 32 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_l8.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_LLAMA8B --hf_batch 32 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_l8.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_LLAMA8B --hf_batch 32",
+          "est_min": 170,
+          "outputs": [
+            "data/aug/ls_vi_l8.jsonl",
+            "data/aug/ls_vi_l8.report.json",
+            "data/aug/ls_rest_l8.jsonl",
+            "data/aug/ls_rest_l8.report.json",
+            "data/aug/ls_laptop_l8.jsonl",
+            "data/aug/ls_laptop_l8.report.json"
+          ],
+          "done": "data/aug/ls_laptop_l8.report.json"
+        }
+      ]
     }
   }
 }
