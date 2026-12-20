@@ -1,53 +1,229 @@
 {
- "round": "lsb",
+ "round": "lt",
  "rounds": [
-  "lsb"
+  "lt"
  ],
  "budget_hours": 10.5,
- "gpus": 2,
+ "gpus": 1,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-20 22:05",
+ "created": "2026-12-20 23:27",
  "sessions": [
   {
    "session": 1,
    "jobs": [
-    "ls_q32",
-    "ls_l8"
+    "lt_laptop_prop:s42",
+    "lt_laptop_prop:s123",
+    "lt_laptop_none:s42",
+    "lt_laptop_none:s123",
+    "lt_vi_none:s123"
    ],
-   "est_hours": 8.0
+   "est_hours": 10.38
+  },
+  {
+   "session": 2,
+   "jobs": [
+    "lt_laptop_copy:s42",
+    "lt_laptop_copy:s123",
+    "lt_rest_none:s42",
+    "lt_rest_none:s123"
+   ],
+   "est_hours": 9.5
+  },
+  {
+   "session": 3,
+   "jobs": [
+    "lt_vi_prop:s123",
+    "lt_vi_copy:s42",
+    "lt_vi_copy:s123"
+   ],
+   "est_hours": 9.55
+  },
+  {
+   "session": 4,
+   "jobs": [
+    "lt_rest_prop:s42",
+    "lt_rest_prop:s123",
+    "lt_rest_copy:s42",
+    "lt_rest_copy:s123"
+   ],
+   "est_hours": 9.0
   }
  ],
  "jobs": {
-  "ls_q32": {
-   "id": "ls_q32",
-   "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16",
-   "est_min": 480,
+  "lt_laptop_prop:s42": {
+   "id": "lt_laptop_prop:s42",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_prop:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 268,
    "outputs": [
-    "data/aug/ls_vi_q32.jsonl",
-    "data/aug/ls_vi_q32.report.json",
-    "data/aug/ls_rest_q32.jsonl",
-    "data/aug/ls_rest_q32.report.json",
-    "data/aug/ls_laptop_q32.jsonl",
-    "data/aug/ls_laptop_q32.report.json"
+    "outputs/llm/laptop_prop/seed_42"
    ],
-   "done": "data/aug/ls_laptop_q32.report.json",
+   "done": "outputs/llm/laptop_prop/seed_42/metrics.json",
    "examples": null,
    "after": []
   },
-  "ls_l8": {
-   "id": "ls_l8",
-   "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_l8.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_LLAMA8B --hf_batch 32 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_l8.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_LLAMA8B --hf_batch 32 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_l8.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_LLAMA8B --hf_batch 32",
-   "est_min": 170,
+  "lt_laptop_prop:s123": {
+   "id": "lt_laptop_prop:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_prop:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 268,
    "outputs": [
-    "data/aug/ls_vi_l8.jsonl",
-    "data/aug/ls_vi_l8.report.json",
-    "data/aug/ls_rest_l8.jsonl",
-    "data/aug/ls_rest_l8.report.json",
-    "data/aug/ls_laptop_l8.jsonl",
-    "data/aug/ls_laptop_l8.report.json"
+    "outputs/llm/laptop_prop/seed_123"
    ],
-   "done": "data/aug/ls_laptop_l8.report.json",
+   "done": "outputs/llm/laptop_prop/seed_123/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_vi_prop:s123": {
+   "id": "lt_vi_prop:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_prop:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 191,
+   "outputs": [
+    "outputs/llm/vi_prop/seed_123"
+   ],
+   "done": "outputs/llm/vi_prop/seed_123/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_rest_prop:s42": {
+   "id": "lt_rest_prop:s42",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_prop:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 135,
+   "outputs": [
+    "outputs/llm/rest_prop/seed_42"
+   ],
+   "done": "outputs/llm/rest_prop/seed_42/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_rest_prop:s123": {
+   "id": "lt_rest_prop:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_prop:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 135,
+   "outputs": [
+    "outputs/llm/rest_prop/seed_123"
+   ],
+   "done": "outputs/llm/rest_prop/seed_123/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_laptop_copy:s42": {
+   "id": "lt_laptop_copy:s42",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_copy:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 268,
+   "outputs": [
+    "outputs/llm/laptop_copy/seed_42"
+   ],
+   "done": "outputs/llm/laptop_copy/seed_42/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_laptop_copy:s123": {
+   "id": "lt_laptop_copy:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_copy:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 268,
+   "outputs": [
+    "outputs/llm/laptop_copy/seed_123"
+   ],
+   "done": "outputs/llm/laptop_copy/seed_123/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_vi_copy:s42": {
+   "id": "lt_vi_copy:s42",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_copy:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 191,
+   "outputs": [
+    "outputs/llm/vi_copy/seed_42"
+   ],
+   "done": "outputs/llm/vi_copy/seed_42/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_vi_copy:s123": {
+   "id": "lt_vi_copy:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_copy:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 191,
+   "outputs": [
+    "outputs/llm/vi_copy/seed_123"
+   ],
+   "done": "outputs/llm/vi_copy/seed_123/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_rest_copy:s42": {
+   "id": "lt_rest_copy:s42",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_copy:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 135,
+   "outputs": [
+    "outputs/llm/rest_copy/seed_42"
+   ],
+   "done": "outputs/llm/rest_copy/seed_42/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_rest_copy:s123": {
+   "id": "lt_rest_copy:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_copy:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 135,
+   "outputs": [
+    "outputs/llm/rest_copy/seed_123"
+   ],
+   "done": "outputs/llm/rest_copy/seed_123/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_laptop_none:s42": {
+   "id": "lt_laptop_none:s42",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_none:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 32,
+   "outputs": [
+    "outputs/llm/laptop_none/seed_42"
+   ],
+   "done": "outputs/llm/laptop_none/seed_42/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_laptop_none:s123": {
+   "id": "lt_laptop_none:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_none:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 32,
+   "outputs": [
+    "outputs/llm/laptop_none/seed_123"
+   ],
+   "done": "outputs/llm/laptop_none/seed_123/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_vi_none:s123": {
+   "id": "lt_vi_none:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_none:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 23,
+   "outputs": [
+    "outputs/llm/vi_none/seed_123"
+   ],
+   "done": "outputs/llm/vi_none/seed_123/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_rest_none:s42": {
+   "id": "lt_rest_none:s42",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_none:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 17,
+   "outputs": [
+    "outputs/llm/rest_none/seed_42"
+   ],
+   "done": "outputs/llm/rest_none/seed_42/metrics.json",
+   "examples": null,
+   "after": []
+  },
+  "lt_rest_none:s123": {
+   "id": "lt_rest_none:s123",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_none:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 17,
+   "outputs": [
+    "outputs/llm/rest_none/seed_123"
+   ],
+   "done": "outputs/llm/rest_none/seed_123/metrics.json",
    "examples": null,
    "after": []
   }
