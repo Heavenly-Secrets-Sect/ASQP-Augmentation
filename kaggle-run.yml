@@ -12,6 +12,20 @@ secrets: [HF_TOKEN]           # bot truyền HF_TOKEN của Worker (CI_PASS_SECR
 budget_hours: 11.5            # giờ chạy tối đa mỗi session (bot: <= 11.5); plan xếp lịch ở 9 h để còn dư; truyền vào lệnh run qua BUDGET_HOURS
 est_hours: 7.0
 
+# Notebook OFFLINE (Internet tắt): bot chọn tài khoản theo lớp trong Mongo (class:<id>, scripts/account-classes.mjs): rtx -> RTX Pro 6000 + cuộc thi
+# generalist-gaming-agent, t4 -> T4 x2; queue/inactive không nhận. Code đọc từ dataset asqp-code-<sha7> (workflow tạo lúc release), model từ Kaggle Models.
+offline:
+  code_dataset: kit2003/asqp-code-{sha7}
+  readers: [hectors18]
+  datasets: [kit2003/asqp-wheels, kit2003/asqp-wheels-llm]
+  models:
+    - kit2003/t5-base/transformers/default/1
+    - kit2003/vit5-base/transformers/default/1
+    - kit2003/bert-base-uncased/transformers/default/1
+    - kit2003/phobert-base-v2/transformers/default/1
+    - google/gemma/transformers/7b/2
+  rtx_only_models: [phobert]
+
 # run_kaggle.sh tự `pip install -r requirements.txt` và chặn host không có GPU.
 setup: ""
 

@@ -7,7 +7,7 @@
  "gpus": 2,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-20 14:48",
+ "created": "2026-12-20 15:02",
  "sessions": [
   {
    "session": 1,

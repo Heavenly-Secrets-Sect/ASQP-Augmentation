@@ -1,0 +1,70 @@
+"""Create the private Kaggle dataset asqp-code-<sha7> (code + data of the checked-out commit) for offline sessions.
+
+    KAGGLE_API_TOKEN=<token of the owner> python3 scripts/kaggle_code_dataset.py --owner kit2003 --share hectors18
+
+Used by .github/workflows/kaggle-run.yml before the bot is called: sessions of an offline round (kaggle-run.yml `offline:`)
+read their code from this dataset because the notebook has no Internet. Idempotent: an existing dataset is left alone.
+The dataset stays private; --share adds readers (Kaggle usernames) through the Python API, since `kaggle datasets metadata
+--update` fails on the collaborator role and, without isPrivate, would make the dataset public (that cannot be undone).
+"""
+import argparse
+import importlib
+import json
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, check=True, capture_output=True, text=True, **kw).stdout
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--owner", required=True)
+    ap.add_argument("--share", nargs="*", default=[])
+    ap.add_argument("--prefix", default="asqp-code")
+    a = ap.parse_args()
+    sha = run(["git", "rev-parse", "HEAD"]).strip()
+    slug = f"{a.prefix}-{sha[:7]}"
+    ref = f"{a.owner}/{slug}"
+    state = subprocess.run(["kaggle", "datasets", "status", ref], capture_output=True, text=True)
+    if state.returncode == 0 and "ready" in state.stdout:
+        print(f"{ref} exists, kept")
+        return
+    d = Path(tempfile.mkdtemp())
+    tar = subprocess.Popen(["git", "archive", "HEAD"], stdout=subprocess.PIPE)
+    subprocess.run(["tar", "-x", "-C", str(d)], stdin=tar.stdout, check=True)
+    (d / "COMMIT").write_text(sha)
+    (d / "dataset-metadata.json").write_text(json.dumps({"title": slug, "id": ref, "licenses": [{"name": "other"}], "isPrivate": True}))
+    print(run(["kaggle", "datasets", "create", "-p", str(d), "-r", "zip"]))
+    for _ in range(60):
+        out = subprocess.run(["kaggle", "datasets", "status", ref], capture_output=True, text=True).stdout
+        if "ready" in out:
+            break
+        time.sleep(10)
+    else:
+        sys.exit(f"{ref} not ready after 10 minutes")
+    if a.share:
+        from kagglesdk.users.types.users_enums import CollaboratorType
+        m = importlib.import_module("kaggle.api.kaggle_api_extended")
+        api = m.KaggleApi()
+        api.authenticate()
+
+        def nc(name, role):
+            u = m.DatasetCollaborator()
+            u.username, u.role = name, CollaboratorType[role]
+            return u
+
+        m.KaggleApi._new_collaborator = staticmethod(nc)
+        meta = Path(tempfile.mkdtemp())
+        (meta / "dataset-metadata.json").write_text(json.dumps({"id": ref, "title": slug, "isPrivate": True, "licenses": [{"name": "other"}],
+                                                                "collaborators": [{"username": u, "role": "READER"} for u in a.share]}))
+        api.dataset_metadata_update(ref, str(meta))
+        print("shared with", a.share)
+
+
+if __name__ == "__main__":
+    main()

@@ -66,6 +66,22 @@ jobs:
                echo "tag '$tag' khớp round '$round'";;
           esac
 
+      # Round offline (kaggle-run.yml `offline:`): notebook sin Internet đọc code từ dataset asqp-code-<sha7>; tạo nó ở đây (tài khoản chủ dataset =
+      # secret KAGGLE_TOKEN_2152 của tổ chức), private, chia sẻ cho các reader khai trong `offline.readers`. Diễn tập thì bỏ qua.
+      - name: Dataset code cho Kaggle (round offline)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_TOKEN_2152 }}
+          RELEASE_PRE: ${{ github.event.release.prerelease }}
+          IN_DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          [ "$(yq '.offline != null' kaggle-run.yml)" = "true" ] || { echo "round không offline: bỏ qua"; exit 0; }
+          if [ "${IN_DRY:-false}" = "true" ] || [ "${RELEASE_PRE:-false}" = "true" ]; then echo "diễn tập: không tạo dataset"; exit 0; fi
+          : "${KAGGLE_API_TOKEN:?secret KAGGLE_TOKEN_2152 chưa có}"
+          pip install -q kaggle
+          readers=$(yq -r '.offline.readers // [] | join(" ")' kaggle-run.yml)
+          python3 scripts/kaggle_code_dataset.py --owner "$(yq -r '.offline.code_dataset | split("/")[0]' kaggle-run.yml)" --share $readers
+
       - name: Gọi bot chạy thực nghiệm trên Kaggle
         env:
           CI_RUN_SECRET: ${{ secrets.CI_RUN_SECRET }}
