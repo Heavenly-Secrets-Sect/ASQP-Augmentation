@@ -1,108 +1,33 @@
 {
- "round": "ll",
+ "round": "li",
  "rounds": [
-  "ll"
+  "li"
  ],
  "budget_hours": 10.5,
  "gpus": 2,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-15 17:37",
+ "created": "2026-12-20 14:48",
  "sessions": [
   {
-   "session": 4,
+   "session": 1,
    "jobs": [
-    "ll_laptop_gptlab:s42",
-    "ll_laptop_gptlab:s123"
+    "li_pilot_vi"
    ],
-   "est_hours": 5.5
-  },
-  {
-   "session": 5,
-   "jobs": [
-    "ll_laptop_gptlab:s2024",
-    "ll_laptop_gptlab:s7"
-   ],
-   "est_hours": 5.5
-  },
-  {
-   "session": 6,
-   "jobs": [
-    "ll_laptop_gptlab:s99"
-   ],
-   "est_hours": 5.5
+   "est_hours": 7.0
   }
  ],
  "jobs": {
-  "ll_laptop_gptlab:s42": {
-   "id": "ll_laptop_gptlab:s42",
-   "run": "ll_laptop_gptlab",
-   "seed": 42,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_laptop_gptlab --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ll_laptop_gpt.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 330,
-   "after": [],
+  "li_pilot_vi": {
+   "id": "li_pilot_vi",
+   "command": "python -u llm/pipeline.py run --datasets vi --only vi_none,vi_prop --seeds 42 --model $KM_GEMMA7B --offline 1 --no_pack",
+   "est_min": 420,
    "outputs": [
-    "outputs/ll_laptop_gptlab/seed_42"
+    "outputs/llm"
    ],
-   "done": "outputs/ll_laptop_gptlab/seed_42/test_predictions.jsonl"
-  },
-  "ll_laptop_gptlab:s123": {
-   "id": "ll_laptop_gptlab:s123",
-   "run": "ll_laptop_gptlab",
-   "seed": 123,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_laptop_gptlab --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ll_laptop_gpt.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+   "done": "outputs/llm/vi_prop/seed_42/metrics.json",
    "examples": null,
-   "est_min": 330,
-   "after": [],
-   "outputs": [
-    "outputs/ll_laptop_gptlab/seed_123"
-   ],
-   "done": "outputs/ll_laptop_gptlab/seed_123/test_predictions.jsonl"
-  },
-  "ll_laptop_gptlab:s2024": {
-   "id": "ll_laptop_gptlab:s2024",
-   "run": "ll_laptop_gptlab",
-   "seed": 2024,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_laptop_gptlab --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ll_laptop_gpt.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 330,
-   "after": [],
-   "outputs": [
-    "outputs/ll_laptop_gptlab/seed_2024"
-   ],
-   "done": "outputs/ll_laptop_gptlab/seed_2024/test_predictions.jsonl"
-  },
-  "ll_laptop_gptlab:s7": {
-   "id": "ll_laptop_gptlab:s7",
-   "run": "ll_laptop_gptlab",
-   "seed": 7,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_laptop_gptlab --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ll_laptop_gpt.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 330,
-   "after": [],
-   "outputs": [
-    "outputs/ll_laptop_gptlab/seed_7"
-   ],
-   "done": "outputs/ll_laptop_gptlab/seed_7/test_predictions.jsonl"
-  },
-  "ll_laptop_gptlab:s99": {
-   "id": "ll_laptop_gptlab:s99",
-   "run": "ll_laptop_gptlab",
-   "seed": 99,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/ll_laptop_gptlab --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ll_laptop_gpt.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 330,
-   "after": [],
-   "outputs": [
-    "outputs/ll_laptop_gptlab/seed_99"
-   ],
-   "done": "outputs/ll_laptop_gptlab/seed_99/test_predictions.jsonl"
+   "after": []
   }
  }
 }

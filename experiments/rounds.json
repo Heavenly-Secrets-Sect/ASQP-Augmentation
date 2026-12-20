@@ -910,6 +910,22 @@
         {"run": "ll_rest_gptlab", "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ll_rest_gpt.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2", "seeds": [42, 123, 2024, 7, 99], "est_min": 150},
         {"run": "ll_laptop_gptlab", "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ll_laptop_gpt.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2", "seeds": [42, 123, 2024, 7, 99], "est_min": 330}
       ]
+    },
+    "li": {
+      "goal": "INLG PILOT (Study 2 of notes/PREREG_llm_study_2026-12-20.md; timing and memory only, no test result is used for any decision): Gemma-7B + LoRA, one seed (42), Vi-AbSQA, arms none then prop, on the RTX Pro 6000. Fixes the hours per job so the budget of the pre-registration can be set. The full Study 2 (5 seeds, 3 datasets) is pre-registered separately.",
+      "openai_key": false,
+      "status": "pilot",
+      "targets": [
+        {
+          "id": "li_pilot_vi",
+          "command": "python -u llm/pipeline.py run --datasets vi --only vi_none,vi_prop --seeds 42 --model $KM_GEMMA7B --offline 1 --no_pack",
+          "est_min": 420,
+          "outputs": [
+            "outputs/llm"
+          ],
+          "done": "outputs/llm/vi_prop/seed_42/metrics.json"
+        }
+      ]
     }
   }
 }
