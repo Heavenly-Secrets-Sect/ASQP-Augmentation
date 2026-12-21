@@ -22,7 +22,7 @@ offline:
     - kit2003/t5-base/transformers/default/1
     - kit2003/vit5-base/transformers/default/1
     - kit2003/bert-base-uncased/transformers/default/1
-    - kit2003/phobert-base-v2/transformers/default/1
+    # kit2003/phobert-base-v2 is a private model that the RTX accounts cannot read; no ASQP job uses it (add it only after sharing it)
   rtx_only_models: [phobert]
   classes: [rtx]               # Qwen-14B (28 GB bf16) does not fit one T4: this round only goes to RTX accounts
 
