@@ -80,7 +80,7 @@ jobs:
           : "${KAGGLE_API_TOKEN:?secret KAGGLE_TOKEN_2152 chưa có}"
           pip install -q kaggle
           readers=$(yq -r '.offline.readers // [] | join(" ")' kaggle-run.yml)
-          python3 scripts/kaggle_code_dataset.py --owner "$(yq -r '.offline.code_dataset | split("/")[0]' kaggle-run.yml)" --share $readers
+          python3 scripts/kaggle_code_dataset.py --owner "$(yq -r '.offline.code_dataset | split("/")[0]' kaggle-run.yml)" --share $readers --also $(yq -r '.offline.datasets // [] | join(" ")' kaggle-run.yml)
 
       - name: Gọi bot chạy thực nghiệm trên Kaggle
         env:

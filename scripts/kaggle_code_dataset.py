@@ -26,15 +26,34 @@ def main():
     ap.add_argument("--owner", required=True)
     ap.add_argument("--share", nargs="*", default=[])
     ap.add_argument("--prefix", default="asqp-code")
+    ap.add_argument("--also", nargs="*", default=[], help="other datasets of the owner (wheels) to share with the same readers; they must exist and stay private")
     a = ap.parse_args()
     sha = run(["git", "rev-parse", "HEAD"]).strip()
     slug = f"{a.prefix}-{sha[:7]}"
     ref = f"{a.owner}/{slug}"
     state = subprocess.run(["kaggle", "datasets", "status", ref], capture_output=True, text=True)
-    if state.returncode == 0 and "ready" in state.stdout:
+    exists = state.returncode == 0 and "ready" in state.stdout
+    if exists:
         print(f"{ref} exists, kept")
-        return
     d = Path(tempfile.mkdtemp())
+    if not exists:
+        create(a, d, sha, slug, ref)
+    share(a, ref, slug)
+    for other in a.also:  # the sessions mount these datasets too: a reader who cannot see one gets a notebook without it (403 is silent), as happened with the Unsloth wheels
+        oref = other if "/" in other else f"{a.owner}/{other}"
+        meta = Path(tempfile.mkdtemp())
+        subprocess.run(["kaggle", "datasets", "metadata", oref, "-p", str(meta)], capture_output=True, text=True)
+        try:
+            private = json.load(open(meta / "dataset-metadata.json")).get("isPrivate") is True
+        except (OSError, ValueError):
+            private = False
+        if private:  # a public dataset needs no sharing, and its metadata must not be rewritten (public cannot go back to private)
+            share(a, oref, oref.split("/")[-1])
+        else:
+            print(f"{oref}: public or not readable, left alone")
+
+
+def create(a, d, sha, slug, ref):
     tar = subprocess.Popen(["git", "archive", "HEAD"], stdout=subprocess.PIPE)
     subprocess.run(["tar", "-x", "-C", str(d)], stdin=tar.stdout, check=True)
     (d / "COMMIT").write_text(sha)
@@ -47,6 +66,9 @@ def main():
         time.sleep(10)
     else:
         sys.exit(f"{ref} not ready after 10 minutes")
+
+
+def share(a, ref, slug):
     if a.share:
         from kagglesdk.users.types.users_enums import CollaboratorType
         m = importlib.import_module("kaggle.api.kaggle_api_extended")
