@@ -397,7 +397,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("list"); p.add_argument("--round")
     p = sub.add_parser("plan"); p.add_argument("--round", required=True)
-    p.add_argument("--budget-hours", type=float, default=10.5); p.add_argument("--gpus", type=int, default=2)
+    p.add_argument("--budget-hours", type=float, default=10.5); p.add_argument("--gpus", type=int, default=1, help="GPUs per session (1: one RTX Pro 6000, jobs run one after another)")
     p.add_argument("--only", default="", help="comma-separated job id prefixes to plan (others are left out)")
     p.add_argument("--first", type=int, default=0, help="lowest session number (when earlier sessions of the round are still out)")
     p = sub.add_parser("run"); p.add_argument("--session", type=int, required=True)

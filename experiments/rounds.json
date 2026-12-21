@@ -1014,7 +1014,7 @@
       ]
     },
     "lt": {
-      "goal": "INLG STUDY 2, FIRST SEEDS (notes/PREREG_llm_study_2026-12-20.md): Gemma-7B + LoRA (INLG recipe, trained with the Unsloth backend: peft 0.22, transformers 4.57.6) as the student, arms none / prop / copy on Vi-AbSQA, ACOS Rest and ACOS Laptop, seeds 42 and 123 only (the other three seeds follow once the hours per run are known; the family and the Holm correction stay those of the five-seed pre-registration). The pilot round li supplies vi_none and vi_prop for seed 42. Jobs of a session run one after another (plan --gpus 1) on one RTX Pro 6000; hours are the A100 figures of llm/README.md scaled by rows. Test predictions are written but not looked at until the pre-registered analysis.",
+      "goal": "INLG STUDY 2, FIRST SEEDS (notes/PREREG_llm_study_2026-12-20.md): Gemma-7B + LoRA (INLG recipe, trained with the Unsloth backend: peft 0.22, transformers 4.57.6) as the student, arms none / prop / copy on Vi-AbSQA, ACOS Rest and ACOS Laptop, seeds 42 and 123 only (the other three seeds follow once the hours per run are known; the family and the Holm correction stay those of the five-seed pre-registration). The first release (lt) failed in the preflight (peft / accelerate pins), so this round now also holds vi_none and vi_prop of seed 42. Jobs of a session run one after another (plan --gpus 1) on one RTX Pro 6000; hours are the A100 figures of llm/README.md scaled by rows. Test predictions are written but not looked at until the pre-registered analysis.",
       "openai_key": false,
       "status": "planned",
       "targets": [
@@ -1035,6 +1035,15 @@
             "outputs/llm/laptop_prop/seed_123"
           ],
           "done": "outputs/llm/laptop_prop/seed_123/metrics.json"
+        },
+        {
+          "id": "lt_vi_prop:s42",
+          "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_prop:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+          "est_min": 191,
+          "outputs": [
+            "outputs/llm/vi_prop/seed_42"
+          ],
+          "done": "outputs/llm/vi_prop/seed_42/metrics.json"
         },
         {
           "id": "lt_vi_prop:s123",
@@ -1136,6 +1145,15 @@
           "done": "outputs/llm/laptop_none/seed_123/metrics.json"
         },
         {
+          "id": "lt_vi_none:s42",
+          "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_none:s42 --seeds 42 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+          "est_min": 23,
+          "outputs": [
+            "outputs/llm/vi_none/seed_42"
+          ],
+          "done": "outputs/llm/vi_none/seed_42/metrics.json"
+        },
+        {
           "id": "lt_vi_none:s123",
           "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_none:s123 --seeds 123 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
           "est_min": 23,
@@ -1161,6 +1179,41 @@
             "outputs/llm/rest_none/seed_123"
           ],
           "done": "outputs/llm/rest_none/seed_123/metrics.json"
+        }
+      ]
+    },
+    "lsq": {
+      "goal": "LLM LABELLERS, STUDY 1, Qwen2.5-14B-Instruct and Qwen2.5-32B-Instruct (rounds lsa.1 and lsb: both ran out of GPU memory next to another job). Same prompt, pool, shots and decoding as lsa / lsb; the jobs of a session run one after another on the single RTX Pro 6000.",
+      "openai_key": false,
+      "status": "planned",
+      "targets": [
+        {
+          "id": "ls_q14",
+          "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_q14.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN14B --hf_batch 16",
+          "est_min": 230,
+          "outputs": [
+            "data/aug/ls_vi_q14.jsonl",
+            "data/aug/ls_vi_q14.report.json",
+            "data/aug/ls_rest_q14.jsonl",
+            "data/aug/ls_rest_q14.report.json",
+            "data/aug/ls_laptop_q14.jsonl",
+            "data/aug/ls_laptop_q14.report.json"
+          ],
+          "done": "data/aug/ls_laptop_q14.report.json"
+        },
+        {
+          "id": "ls_q32",
+          "command": "python -u src/llm_asqp.py label --dataset vi --in data/aug/st_pool_train.jsonl --out data/aug/ls_vi_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16 && python -u src/llm_asqp.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16 && python -u src/llm_asqp.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out data/aug/ls_laptop_q32.jsonl --shots 10 --shot_seed 42 --backend hf --hf_model $KM_QWEN32B --hf_batch 16",
+          "est_min": 480,
+          "outputs": [
+            "data/aug/ls_vi_q32.jsonl",
+            "data/aug/ls_vi_q32.report.json",
+            "data/aug/ls_rest_q32.jsonl",
+            "data/aug/ls_rest_q32.report.json",
+            "data/aug/ls_laptop_q32.jsonl",
+            "data/aug/ls_laptop_q32.report.json"
+          ],
+          "done": "data/aug/ls_laptop_q32.report.json"
         }
       ]
     }
