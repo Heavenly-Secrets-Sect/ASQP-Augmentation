@@ -126,6 +126,7 @@ def main():
     ap.add_argument("--out_dir", help="predict: run folder")
     ap.add_argument("--shots", type=int, default=0)
     ap.add_argument("--shot_seed", type=int, default=42)
+    ap.add_argument("--shot_split", default="train", help="file (without .jsonl) of the dataset folder the shot reviews are drawn from; inner_train for scoring on inner_dev (no shot may be a scored review)")
     ap.add_argument("--per_call", type=int, default=10)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--max_calls", type=int, default=0)
@@ -137,7 +138,7 @@ def main():
     a = ap.parse_args()
     d = a.dataset
     cats = inventory(d)
-    train = load_jsonl(ROOT / DATA[d] / "train.jsonl")
+    train = load_jsonl(ROOT / DATA[d] / f"{a.shot_split}.jsonl")
     items = load_jsonl(ROOT / DATA[d] / f"{a.split}.jsonl") if a.cmd == "predict" else load_jsonl(ROOT / a.inp)
     shots = shots_block(train, a.shots, a.shot_seed)
     chunks = [items[i:i + a.per_call] for i in range(0, len(items), a.per_call)]

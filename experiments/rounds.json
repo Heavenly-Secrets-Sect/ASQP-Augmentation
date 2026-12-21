@@ -1703,6 +1703,57 @@
           "est_min": 38
         }
       ]
+    },
+    "lsi": {
+      "goal": "Q32V SELECTION STEP (pre-registered 2026-12-21 in experiments/PREREG_llm_study_2026-12-21_approved.md, rule for q32v): the four single-pass LLM labellers (Qwen2.5-14B, Qwen2.5-32B, Gemma-7B-it, Llama-3.1-8B) label the INNER-DEV reviews (Vi 427, Rest 306, Laptop 587 texts; never the official dev or test) with the prompt of src/llm_asqp.py (10 shots drawn from INNER-TRAIN only via --shot_split inner_train, shot seed 42, greedy, same grounding filter as the pool). experiments/q32v_select.py scores the grounded labels against the gold inner-dev quads (quad F1 of src/asqp_common.score) and picks the LLM with the highest MEAN quad F1 over the three datasets; that LLM then labels the pools with 25 views (q32v arm). Prompts and shots are not tuned. Only train-side data is read; no official dev or test.",
+      "openai_key": false,
+      "status": "planned",
+      "targets": [
+        {
+          "id": "lsi_q14",
+          "command": "python -u src/llm_asqp.py predict --dataset vi --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_QWEN14B --hf_batch 16 --out_dir outputs/ls_select/vi_q14 && python -u src/llm_asqp.py predict --dataset rest --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_QWEN14B --hf_batch 16 --out_dir outputs/ls_select/rest_q14 && python -u src/llm_asqp.py predict --dataset laptop --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_QWEN14B --hf_batch 16 --out_dir outputs/ls_select/laptop_q14",
+          "est_min": 50,
+          "outputs": [
+            "outputs/ls_select/vi_q14",
+            "outputs/ls_select/rest_q14",
+            "outputs/ls_select/laptop_q14"
+          ],
+          "done": "outputs/ls_select/laptop_q14/test_predictions.jsonl"
+        },
+        {
+          "id": "lsi_q32",
+          "command": "python -u src/llm_asqp.py predict --dataset vi --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_QWEN32B --hf_batch 16 --out_dir outputs/ls_select/vi_q32 && python -u src/llm_asqp.py predict --dataset rest --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_QWEN32B --hf_batch 16 --out_dir outputs/ls_select/rest_q32 && python -u src/llm_asqp.py predict --dataset laptop --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_QWEN32B --hf_batch 16 --out_dir outputs/ls_select/laptop_q32",
+          "est_min": 100,
+          "outputs": [
+            "outputs/ls_select/vi_q32",
+            "outputs/ls_select/rest_q32",
+            "outputs/ls_select/laptop_q32"
+          ],
+          "done": "outputs/ls_select/laptop_q32/test_predictions.jsonl"
+        },
+        {
+          "id": "lsi_g7",
+          "command": "python -u src/llm_asqp.py predict --dataset vi --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 16 --out_dir outputs/ls_select/vi_g7 && python -u src/llm_asqp.py predict --dataset rest --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 16 --out_dir outputs/ls_select/rest_g7 && python -u src/llm_asqp.py predict --dataset laptop --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_GEMMA7BIT --hf_batch 16 --out_dir outputs/ls_select/laptop_g7",
+          "est_min": 35,
+          "outputs": [
+            "outputs/ls_select/vi_g7",
+            "outputs/ls_select/rest_g7",
+            "outputs/ls_select/laptop_g7"
+          ],
+          "done": "outputs/ls_select/laptop_g7/test_predictions.jsonl"
+        },
+        {
+          "id": "lsi_l8",
+          "command": "python -u src/llm_asqp.py predict --dataset vi --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_LLAMA8B --hf_batch 16 --out_dir outputs/ls_select/vi_l8 && python -u src/llm_asqp.py predict --dataset rest --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_LLAMA8B --hf_batch 16 --out_dir outputs/ls_select/rest_l8 && python -u src/llm_asqp.py predict --dataset laptop --split inner_dev --shots 10 --shot_seed 42 --shot_split inner_train --backend hf --hf_model $KM_LLAMA8B --hf_batch 16 --out_dir outputs/ls_select/laptop_l8",
+          "est_min": 40,
+          "outputs": [
+            "outputs/ls_select/vi_l8",
+            "outputs/ls_select/rest_l8",
+            "outputs/ls_select/laptop_l8"
+          ],
+          "done": "outputs/ls_select/laptop_l8/test_predictions.jsonl"
+        }
+      ]
     }
   }
 }
