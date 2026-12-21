@@ -692,7 +692,9 @@ def cmd_preflight(a):
     except ImportError as e:
         check("torch import", False, str(e))
     vs = versions()
-    for p, want in PINNED.items():
+    # The Unsloth backend runs with the peft / accelerate of the Kaggle image (unsloth_zoo needs peft >= 0.18): only transformers stays pinned,
+    # the versions in use are recorded in run_config.json and listed in notes/DEVIATIONS.md.
+    for p, want in (PINNED if a.backend != "unsloth" else {"transformers": PINNED["transformers"]}).items():
         check(f"{p} == {want}", vs.get(p) == want, vs.get(p, "not installed"))
     if a.backend == "unsloth":
         try:
