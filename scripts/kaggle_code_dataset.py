@@ -44,7 +44,8 @@ def main():
         meta = Path(tempfile.mkdtemp())
         subprocess.run(["kaggle", "datasets", "metadata", oref, "-p", str(meta)], capture_output=True, text=True)
         try:
-            private = json.load(open(meta / "dataset-metadata.json")).get("isPrivate") is True
+            m = json.load(open(meta / "dataset-metadata.json"))
+            private = (m.get("info") or m).get("isPrivate") is True  # `kaggle datasets metadata` nests the fields under "info"
         except (OSError, ValueError):
             private = False
         if private:  # a public dataset needs no sharing, and its metadata must not be rewritten (public cannot go back to private)
