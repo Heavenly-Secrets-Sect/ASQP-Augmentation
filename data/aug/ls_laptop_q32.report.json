@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/acos_laptop_pool_train.jsonl",
+ "texts_in": 21095,
+ "texts_out": 20098,
+ "quads_out": 31606,
+ "dropped_ungrounded": 2003,
+ "invalid_tuples": 191,
+ "model": "/kaggle/input/models/qwen-lm/qwen2.5/transformers/32b-instruct/1"
+}

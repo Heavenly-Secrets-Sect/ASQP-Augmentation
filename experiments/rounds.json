@@ -1624,6 +1624,85 @@
           "done": "outputs/llm/rest_none/seed_99/metrics.json"
         }
       ]
+    },
+    "lsw": {
+      "goal": "LLM LABELLERS, STUDY 1, STUDENTS, second part (pre-registered 2026-12-21 together with round lss, before any lss or lsw run; the family is fixed in notes/PREREG_llm_study_2026-12-20.md: 6 labeller arms x 3 datasets, Holm over 18 comparisons). This round runs arms q14 (Qwen2.5-14B-Instruct pool) and q32 (Qwen2.5-32B-Instruct pool); g7 and l8 are in round lss, q32v and ft follow. Arm ls_<d>_<labeller> = gold + LLM-labelled pool (data/aug/ls_<d>_<labeller>.jsonl) + ADA joint, text order, the proposed student's configuration (batch 8 x 2, lr 1e-4; ViT5-base on Vi, T5-base on ACOS), seeds A (42 123 2024 7 99). PRIMARY (after all arms of the family are in): each arm vs the proposed method (cv_<d>_v2), two-sided Welch on per-seed test quad F1, Holm over all 18 comparisons (arms not yet run still count). SECONDARY (descriptive, uncorrected): each arm vs the unaugmented model, F1 by implicit type, P / R, pool statistics (experiments/pool_stats.py, train-side). Test is decoded once for the family. A result of 'all LLM labellers below the method' is as reportable as the opposite. Jobs run one after another on one RTX Pro 6000.",
+      "openai_key": false,
+      "status": "planned",
+      "targets": [
+        {
+          "run": "ls_vi_q14",
+          "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_q14.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 50
+        },
+        {
+          "run": "ls_rest_q14",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_q14.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 20
+        },
+        {
+          "run": "ls_laptop_q14",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_q14.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 38
+        },
+        {
+          "run": "ls_vi_q32",
+          "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_q32.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 50
+        },
+        {
+          "run": "ls_rest_q32",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_q32.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 20
+        },
+        {
+          "run": "ls_laptop_q32",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_q32.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 38
+        }
+      ]
     }
   }
 }

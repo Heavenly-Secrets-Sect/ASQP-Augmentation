@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/st_pool_train.jsonl",
+ "texts_in": 15907,
+ "texts_out": 15817,
+ "quads_out": 40985,
+ "dropped_ungrounded": 1306,
+ "invalid_tuples": 64,
+ "model": "/kaggle/input/models/qwen-lm/qwen2.5/transformers/32b-instruct/1"
+}

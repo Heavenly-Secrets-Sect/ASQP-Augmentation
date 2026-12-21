@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/acos_rest_pool_train.jsonl",
+ "texts_in": 11511,
+ "texts_out": 10924,
+ "quads_out": 16424,
+ "dropped_ungrounded": 814,
+ "invalid_tuples": 41,
+ "model": "/kaggle/input/models/qwen-lm/qwen2.5/transformers/14b-instruct/1"
+}
