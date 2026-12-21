@@ -1,471 +1,363 @@
 {
- "round": "pi",
+ "round": "lu",
  "rounds": [
-  "pi"
+  "lu"
  ],
- "budget_hours": 11.5,
+ "budget_hours": 9.0,
  "gpus": 1,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-21 19:02",
+ "created": "2026-12-21 19:17",
  "sessions": [
   {
    "session": 1,
    "jobs": [
-    "pi_vi_prop:s42",
-    "pi_vi_prop:s123",
-    "pi_vi_prop:s2024",
-    "pi_vi_prop:s7",
-    "pi_vi_prop:s99",
-    "pi_laptop_prop:s42",
-    "pi_laptop_prop:s123",
-    "pi_laptop_prop:s2024",
-    "pi_laptop_prop:s7",
-    "pi_laptop_prop:s99",
-    "pi_rest_prop:s42",
-    "pi_rest_prop:s123",
-    "pi_rest_prop:s2024",
-    "pi_rest_prop:s7",
-    "pi_rest_prop:s99",
-    "pi_vi_none:s42",
-    "pi_vi_none:s123",
-    "pi_vi_none:s2024",
-    "pi_vi_none:s7",
-    "pi_vi_none:s99",
-    "pi_laptop_none:s42",
-    "pi_laptop_none:s123",
-    "pi_laptop_none:s2024",
-    "pi_laptop_none:s7",
-    "pi_laptop_none:s99",
-    "pi_rest_none:s42",
-    "pi_rest_none:s123",
-    "pi_rest_none:s2024",
-    "pi_rest_none:s7",
-    "pi_rest_none:s99"
+    "lu_laptop_prop:s2024",
+    "lu_laptop_copy:s2024",
+    "lu_laptop_prop:s7",
+    "lu_vi_prop:s2024",
+    "lu_rest_none:s2024"
    ],
-   "est_hours": 11.33
+   "est_hours": 8.98
+  },
+  {
+   "session": 2,
+   "jobs": [
+    "lu_laptop_copy:s7",
+    "lu_laptop_prop:s99",
+    "lu_laptop_copy:s99",
+    "lu_vi_copy:s2024",
+    "lu_rest_none:s7"
+   ],
+   "est_hours": 8.98
+  },
+  {
+   "session": 3,
+   "jobs": [
+    "lu_vi_prop:s7",
+    "lu_vi_copy:s7",
+    "lu_vi_prop:s99",
+    "lu_vi_copy:s99",
+    "lu_rest_prop:s2024",
+    "lu_laptop_none:s2024",
+    "lu_rest_none:s99"
+   ],
+   "est_hours": 8.98
+  },
+  {
+   "session": 4,
+   "jobs": [
+    "lu_rest_copy:s2024",
+    "lu_rest_prop:s7",
+    "lu_rest_copy:s7",
+    "lu_rest_prop:s99",
+    "lu_rest_copy:s99",
+    "lu_laptop_none:s7",
+    "lu_laptop_none:s99",
+    "lu_vi_none:s2024",
+    "lu_vi_none:s7",
+    "lu_vi_none:s99"
+   ],
+   "est_hours": 8.3
   }
  ],
  "jobs": {
-  "pi_vi_prop:s42": {
-   "id": "pi_vi_prop:s42",
-   "run": "pi_vi_prop",
-   "seed": 42,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_prop --seeds 42 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl --aug_path data/aug/cv_vi_vote.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 50,
-   "after": [],
+  "lu_laptop_prop:s2024": {
+   "id": "lu_laptop_prop:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_prop:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 140,
    "outputs": [
-    "outputs/pi_vi_prop/seed_42"
+    "outputs/llm/laptop_prop/seed_2024"
    ],
-   "done": "outputs/pi_vi_prop/seed_42/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_prop/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_prop:s123": {
-   "id": "pi_vi_prop:s123",
-   "run": "pi_vi_prop",
-   "seed": 123,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_prop --seeds 123 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl --aug_path data/aug/cv_vi_vote.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 50,
-   "after": [],
+  "lu_vi_prop:s2024": {
+   "id": "lu_vi_prop:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_prop:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 106,
    "outputs": [
-    "outputs/pi_vi_prop/seed_123"
+    "outputs/llm/vi_prop/seed_2024"
    ],
-   "done": "outputs/pi_vi_prop/seed_123/test_predictions.jsonl"
+   "done": "outputs/llm/vi_prop/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_prop:s2024": {
-   "id": "pi_vi_prop:s2024",
-   "run": "pi_vi_prop",
-   "seed": 2024,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_prop --seeds 2024 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl --aug_path data/aug/cv_vi_vote.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 50,
-   "after": [],
+  "lu_rest_prop:s2024": {
+   "id": "lu_rest_prop:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_prop:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 75,
    "outputs": [
-    "outputs/pi_vi_prop/seed_2024"
+    "outputs/llm/rest_prop/seed_2024"
    ],
-   "done": "outputs/pi_vi_prop/seed_2024/test_predictions.jsonl"
+   "done": "outputs/llm/rest_prop/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_prop:s7": {
-   "id": "pi_vi_prop:s7",
-   "run": "pi_vi_prop",
-   "seed": 7,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_prop --seeds 7 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl --aug_path data/aug/cv_vi_vote.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 50,
-   "after": [],
+  "lu_laptop_copy:s2024": {
+   "id": "lu_laptop_copy:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_copy:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 140,
    "outputs": [
-    "outputs/pi_vi_prop/seed_7"
+    "outputs/llm/laptop_copy/seed_2024"
    ],
-   "done": "outputs/pi_vi_prop/seed_7/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_copy/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_prop:s99": {
-   "id": "pi_vi_prop:s99",
-   "run": "pi_vi_prop",
-   "seed": 99,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_prop --seeds 99 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl --aug_path data/aug/cv_vi_vote.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 50,
-   "after": [],
+  "lu_vi_copy:s2024": {
+   "id": "lu_vi_copy:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_copy:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 106,
    "outputs": [
-    "outputs/pi_vi_prop/seed_99"
+    "outputs/llm/vi_copy/seed_2024"
    ],
-   "done": "outputs/pi_vi_prop/seed_99/test_predictions.jsonl"
+   "done": "outputs/llm/vi_copy/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_prop:s42": {
-   "id": "pi_rest_prop:s42",
-   "run": "pi_rest_prop",
-   "seed": 42,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_prop --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl --aug_path data/aug/cv_rest_vote.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 22,
-   "after": [],
+  "lu_rest_copy:s2024": {
+   "id": "lu_rest_copy:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_copy:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 75,
    "outputs": [
-    "outputs/pi_rest_prop/seed_42"
+    "outputs/llm/rest_copy/seed_2024"
    ],
-   "done": "outputs/pi_rest_prop/seed_42/test_predictions.jsonl"
+   "done": "outputs/llm/rest_copy/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_prop:s123": {
-   "id": "pi_rest_prop:s123",
-   "run": "pi_rest_prop",
-   "seed": 123,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_prop --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl --aug_path data/aug/cv_rest_vote.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 22,
-   "after": [],
+  "lu_laptop_none:s2024": {
+   "id": "lu_laptop_none:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_none:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 27,
    "outputs": [
-    "outputs/pi_rest_prop/seed_123"
+    "outputs/llm/laptop_none/seed_2024"
    ],
-   "done": "outputs/pi_rest_prop/seed_123/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_none/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_prop:s2024": {
-   "id": "pi_rest_prop:s2024",
-   "run": "pi_rest_prop",
-   "seed": 2024,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_prop --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl --aug_path data/aug/cv_rest_vote.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 22,
-   "after": [],
+  "lu_vi_none:s2024": {
+   "id": "lu_vi_none:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_none:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 23,
    "outputs": [
-    "outputs/pi_rest_prop/seed_2024"
+    "outputs/llm/vi_none/seed_2024"
    ],
-   "done": "outputs/pi_rest_prop/seed_2024/test_predictions.jsonl"
+   "done": "outputs/llm/vi_none/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_prop:s7": {
-   "id": "pi_rest_prop:s7",
-   "run": "pi_rest_prop",
-   "seed": 7,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_prop --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl --aug_path data/aug/cv_rest_vote.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 22,
-   "after": [],
+  "lu_rest_none:s2024": {
+   "id": "lu_rest_none:s2024",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_none:s2024 --seeds 2024 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 13,
    "outputs": [
-    "outputs/pi_rest_prop/seed_7"
+    "outputs/llm/rest_none/seed_2024"
    ],
-   "done": "outputs/pi_rest_prop/seed_7/test_predictions.jsonl"
+   "done": "outputs/llm/rest_none/seed_2024/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_prop:s99": {
-   "id": "pi_rest_prop:s99",
-   "run": "pi_rest_prop",
-   "seed": 99,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_prop --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl --aug_path data/aug/cv_rest_vote.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 22,
-   "after": [],
+  "lu_laptop_prop:s7": {
+   "id": "lu_laptop_prop:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_prop:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 140,
    "outputs": [
-    "outputs/pi_rest_prop/seed_99"
+    "outputs/llm/laptop_prop/seed_7"
    ],
-   "done": "outputs/pi_rest_prop/seed_99/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_prop/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_laptop_prop:s42": {
-   "id": "pi_laptop_prop:s42",
-   "run": "pi_laptop_prop",
-   "seed": 42,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_prop --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl --aug_path data/aug/cv_laptop_vote.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
+  "lu_vi_prop:s7": {
+   "id": "lu_vi_prop:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_prop:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 106,
    "outputs": [
-    "outputs/pi_laptop_prop/seed_42"
+    "outputs/llm/vi_prop/seed_7"
    ],
-   "done": "outputs/pi_laptop_prop/seed_42/test_predictions.jsonl"
+   "done": "outputs/llm/vi_prop/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_laptop_prop:s123": {
-   "id": "pi_laptop_prop:s123",
-   "run": "pi_laptop_prop",
-   "seed": 123,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_prop --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl --aug_path data/aug/cv_laptop_vote.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
+  "lu_rest_prop:s7": {
+   "id": "lu_rest_prop:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_prop:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 75,
    "outputs": [
-    "outputs/pi_laptop_prop/seed_123"
+    "outputs/llm/rest_prop/seed_7"
    ],
-   "done": "outputs/pi_laptop_prop/seed_123/test_predictions.jsonl"
+   "done": "outputs/llm/rest_prop/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_laptop_prop:s2024": {
-   "id": "pi_laptop_prop:s2024",
-   "run": "pi_laptop_prop",
-   "seed": 2024,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_prop --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl --aug_path data/aug/cv_laptop_vote.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
+  "lu_laptop_copy:s7": {
+   "id": "lu_laptop_copy:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_copy:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 140,
    "outputs": [
-    "outputs/pi_laptop_prop/seed_2024"
+    "outputs/llm/laptop_copy/seed_7"
    ],
-   "done": "outputs/pi_laptop_prop/seed_2024/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_copy/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_laptop_prop:s7": {
-   "id": "pi_laptop_prop:s7",
-   "run": "pi_laptop_prop",
-   "seed": 7,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_prop --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl --aug_path data/aug/cv_laptop_vote.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
+  "lu_vi_copy:s7": {
+   "id": "lu_vi_copy:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_copy:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 106,
    "outputs": [
-    "outputs/pi_laptop_prop/seed_7"
+    "outputs/llm/vi_copy/seed_7"
    ],
-   "done": "outputs/pi_laptop_prop/seed_7/test_predictions.jsonl"
+   "done": "outputs/llm/vi_copy/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_laptop_prop:s99": {
-   "id": "pi_laptop_prop:s99",
-   "run": "pi_laptop_prop",
-   "seed": 99,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_prop --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl --aug_path data/aug/cv_laptop_vote.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
+  "lu_rest_copy:s7": {
+   "id": "lu_rest_copy:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_copy:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 75,
    "outputs": [
-    "outputs/pi_laptop_prop/seed_99"
+    "outputs/llm/rest_copy/seed_7"
    ],
-   "done": "outputs/pi_laptop_prop/seed_99/test_predictions.jsonl"
+   "done": "outputs/llm/rest_copy/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_none:s42": {
-   "id": "pi_vi_none:s42",
-   "run": "pi_vi_none",
-   "seed": 42,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_none --seeds 42 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
+  "lu_laptop_none:s7": {
+   "id": "lu_laptop_none:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_none:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 27,
    "outputs": [
-    "outputs/pi_vi_none/seed_42"
+    "outputs/llm/laptop_none/seed_7"
    ],
-   "done": "outputs/pi_vi_none/seed_42/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_none/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_none:s123": {
-   "id": "pi_vi_none:s123",
-   "run": "pi_vi_none",
-   "seed": 123,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_none --seeds 123 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
+  "lu_vi_none:s7": {
+   "id": "lu_vi_none:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_none:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 23,
    "outputs": [
-    "outputs/pi_vi_none/seed_123"
+    "outputs/llm/vi_none/seed_7"
    ],
-   "done": "outputs/pi_vi_none/seed_123/test_predictions.jsonl"
+   "done": "outputs/llm/vi_none/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_none:s2024": {
-   "id": "pi_vi_none:s2024",
-   "run": "pi_vi_none",
-   "seed": 2024,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_none --seeds 2024 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
+  "lu_rest_none:s7": {
+   "id": "lu_rest_none:s7",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_none:s7 --seeds 7 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 13,
    "outputs": [
-    "outputs/pi_vi_none/seed_2024"
+    "outputs/llm/rest_none/seed_7"
    ],
-   "done": "outputs/pi_vi_none/seed_2024/test_predictions.jsonl"
+   "done": "outputs/llm/rest_none/seed_7/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_none:s7": {
-   "id": "pi_vi_none:s7",
-   "run": "pi_vi_none",
-   "seed": 7,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_none --seeds 7 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
+  "lu_laptop_prop:s99": {
+   "id": "lu_laptop_prop:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_prop:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 140,
    "outputs": [
-    "outputs/pi_vi_none/seed_7"
+    "outputs/llm/laptop_prop/seed_99"
    ],
-   "done": "outputs/pi_vi_none/seed_7/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_prop/seed_99/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_vi_none:s99": {
-   "id": "pi_vi_none:s99",
-   "run": "pi_vi_none",
-   "seed": 99,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_vi_none --seeds 99 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
+  "lu_vi_prop:s99": {
+   "id": "lu_vi_prop:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_prop:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 106,
    "outputs": [
-    "outputs/pi_vi_none/seed_99"
+    "outputs/llm/vi_prop/seed_99"
    ],
-   "done": "outputs/pi_vi_none/seed_99/test_predictions.jsonl"
+   "done": "outputs/llm/vi_prop/seed_99/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_none:s42": {
-   "id": "pi_rest_none:s42",
-   "run": "pi_rest_none",
-   "seed": 42,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_none --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 6,
-   "after": [],
+  "lu_rest_prop:s99": {
+   "id": "lu_rest_prop:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_prop:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 75,
    "outputs": [
-    "outputs/pi_rest_none/seed_42"
+    "outputs/llm/rest_prop/seed_99"
    ],
-   "done": "outputs/pi_rest_none/seed_42/test_predictions.jsonl"
+   "done": "outputs/llm/rest_prop/seed_99/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_none:s123": {
-   "id": "pi_rest_none:s123",
-   "run": "pi_rest_none",
-   "seed": 123,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_none --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 6,
-   "after": [],
+  "lu_laptop_copy:s99": {
+   "id": "lu_laptop_copy:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_copy:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 140,
    "outputs": [
-    "outputs/pi_rest_none/seed_123"
+    "outputs/llm/laptop_copy/seed_99"
    ],
-   "done": "outputs/pi_rest_none/seed_123/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_copy/seed_99/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_none:s2024": {
-   "id": "pi_rest_none:s2024",
-   "run": "pi_rest_none",
-   "seed": 2024,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_none --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 6,
-   "after": [],
+  "lu_vi_copy:s99": {
+   "id": "lu_vi_copy:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_copy:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 106,
    "outputs": [
-    "outputs/pi_rest_none/seed_2024"
+    "outputs/llm/vi_copy/seed_99"
    ],
-   "done": "outputs/pi_rest_none/seed_2024/test_predictions.jsonl"
+   "done": "outputs/llm/vi_copy/seed_99/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_none:s7": {
-   "id": "pi_rest_none:s7",
-   "run": "pi_rest_none",
-   "seed": 7,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_none --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 6,
-   "after": [],
+  "lu_rest_copy:s99": {
+   "id": "lu_rest_copy:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_copy:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 75,
    "outputs": [
-    "outputs/pi_rest_none/seed_7"
+    "outputs/llm/rest_copy/seed_99"
    ],
-   "done": "outputs/pi_rest_none/seed_7/test_predictions.jsonl"
+   "done": "outputs/llm/rest_copy/seed_99/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_rest_none:s99": {
-   "id": "pi_rest_none:s99",
-   "run": "pi_rest_none",
-   "seed": 99,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_rest_none --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 6,
-   "after": [],
+  "lu_laptop_none:s99": {
+   "id": "lu_laptop_none:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets laptop --only laptop_none:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 27,
    "outputs": [
-    "outputs/pi_rest_none/seed_99"
+    "outputs/llm/laptop_none/seed_99"
    ],
-   "done": "outputs/pi_rest_none/seed_99/test_predictions.jsonl"
+   "done": "outputs/llm/laptop_none/seed_99/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_laptop_none:s42": {
-   "id": "pi_laptop_none:s42",
-   "run": "pi_laptop_none",
-   "seed": 42,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_none --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
+  "lu_vi_none:s99": {
+   "id": "lu_vi_none:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets vi --only vi_none:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 23,
    "outputs": [
-    "outputs/pi_laptop_none/seed_42"
+    "outputs/llm/vi_none/seed_99"
    ],
-   "done": "outputs/pi_laptop_none/seed_42/test_predictions.jsonl"
+   "done": "outputs/llm/vi_none/seed_99/metrics.json",
+   "examples": null,
+   "after": []
   },
-  "pi_laptop_none:s123": {
-   "id": "pi_laptop_none:s123",
-   "run": "pi_laptop_none",
-   "seed": 123,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_none --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
+  "lu_rest_none:s99": {
+   "id": "lu_rest_none:s99",
+   "command": "python -u llm/inlg.py preflight --backend unsloth --offline 1 --model $KM_GEMMA7B && python -u llm/pipeline.py run --datasets rest --only rest_none:s99 --seeds 99 --model $KM_GEMMA7B --offline 1 --backend unsloth --no_pack",
+   "est_min": 13,
    "outputs": [
-    "outputs/pi_laptop_none/seed_123"
+    "outputs/llm/rest_none/seed_99"
    ],
-   "done": "outputs/pi_laptop_none/seed_123/test_predictions.jsonl"
-  },
-  "pi_laptop_none:s2024": {
-   "id": "pi_laptop_none:s2024",
-   "run": "pi_laptop_none",
-   "seed": 2024,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_none --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl",
+   "done": "outputs/llm/rest_none/seed_99/metrics.json",
    "examples": null,
-   "est_min": 10,
-   "after": [],
-   "outputs": [
-    "outputs/pi_laptop_none/seed_2024"
-   ],
-   "done": "outputs/pi_laptop_none/seed_2024/test_predictions.jsonl"
-  },
-  "pi_laptop_none:s7": {
-   "id": "pi_laptop_none:s7",
-   "run": "pi_laptop_none",
-   "seed": 7,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_none --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
-   "outputs": [
-    "outputs/pi_laptop_none/seed_7"
-   ],
-   "done": "outputs/pi_laptop_none/seed_7/test_predictions.jsonl"
-  },
-  "pi_laptop_none:s99": {
-   "id": "pi_laptop_none:s99",
-   "run": "pi_laptop_none",
-   "seed": 99,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/pi_laptop_none --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl",
-   "examples": null,
-   "est_min": 10,
-   "after": [],
-   "outputs": [
-    "outputs/pi_laptop_none/seed_99"
-   ],
-   "done": "outputs/pi_laptop_none/seed_99/test_predictions.jsonl"
+   "after": []
   }
  }
 }

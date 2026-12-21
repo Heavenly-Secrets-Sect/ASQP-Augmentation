@@ -5,24 +5,25 @@
 # `sessions` và `est_hours` do `python3 scripts/kaggle_queue.py plan` tự ghi theo
 # experiments/run_plan.json; workflow chặn release nếu hai file lệch nhau.
 notebook: asqp-ci             # chỉ dùng cho CI, đừng trùng notebook chạy tay: saveKernel thay source bằng launcher
-sessions: [1]
+sessions: [1, 2, 3, 4]
 accelerator: gpu
 internet: true                # clone repo, tải ViT5/T5 từ Hugging Face
 secrets: [HF_TOKEN]           # bot truyền HF_TOKEN của Worker (CI_PASS_SECRETS) vào session: vinai/phobert-base-v2 đã gated
 budget_hours: 11.5            # giờ chạy tối đa mỗi session (bot: <= 11.5); plan xếp lịch ở 9 h để còn dư; truyền vào lệnh run qua BUDGET_HOURS
-est_hours: 11.33
+est_hours: 8.98
 
 # Notebook OFFLINE (Internet tắt): bot chọn tài khoản theo lớp trong Mongo (class:<id>, scripts/account-classes.mjs): rtx -> RTX Pro 6000 + cuộc thi
 # generalist-gaming-agent, t4 -> T4 x2; queue/inactive không nhận. Code đọc từ dataset asqp-code-<sha7> (workflow tạo lúc release), model từ Kaggle Models.
 offline:
   code_dataset: kit2003/asqp-code-{sha7}
   readers: [hectors18, vqb2004, tplouis, kitkit123123123123, kit2k3]
-  datasets: [kit2003/asqp-wheels]
+  datasets: [kit2003/asqp-wheels, kit2003/asqp-wheels-llm, kit2003/asqp-wheels-unsloth]
   models:
     - kit2003/t5-base/transformers/default/1
     - kit2003/vit5-base/transformers/default/1
     - kit2003/bert-base-uncased/transformers/default/1
     - kit2003/phobert-base-v2/transformers/default/1
+    - hectors18/gemma-7b-base/transformers/default/1
   rtx_only_models: [phobert]
   classes: [rtx]               # Qwen-14B (28 GB bf16) does not fit one T4: this round only goes to RTX accounts
 
