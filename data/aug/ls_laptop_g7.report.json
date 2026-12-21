@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/acos_laptop_pool_train.jsonl",
+ "texts_in": 21095,
+ "texts_out": 10923,
+ "quads_out": 12188,
+ "dropped_ungrounded": 1428,
+ "invalid_tuples": 9320,
+ "model": "/kaggle/input/models/hectors18/gemma-7b-instruct/transformers/default/1"
+}

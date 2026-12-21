@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/st_pool_train.jsonl",
+ "texts_in": 15907,
+ "texts_out": 4984,
+ "quads_out": 6067,
+ "dropped_ungrounded": 24937,
+ "invalid_tuples": 2652,
+ "model": "/kaggle/input/models/hectors18/gemma-7b-instruct/transformers/default/1"
+}

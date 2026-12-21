@@ -1216,6 +1216,85 @@
           "done": "data/aug/ls_laptop_q32.report.json"
         }
       ]
+    },
+    "lss": {
+      "goal": "LLM LABELLERS, STUDY 1, STUDENTS (pre-registered 2026-12-21, before any lss run; the family is fixed in notes/PREREG_llm_study_2026-12-20.md: 6 labeller arms x 3 datasets, Holm over 18 comparisons). This round runs arms g7 (Gemma-7B-it pool) and l8 (Llama-3.1-8B-Instruct pool); q14, q32, q32v and ft follow in later rounds. Arm ls_<d>_<labeller> = gold + LLM-labelled pool (data/aug/ls_<d>_<labeller>.jsonl) + ADA joint, text order, the proposed student's configuration (batch 8 x 2, lr 1e-4; ViT5-base on Vi, T5-base on ACOS), seeds A (42 123 2024 7 99). PRIMARY (after all arms of the family are in): each arm vs the proposed method (cv_<d>_v2), two-sided Welch on per-seed test quad F1, Holm over all 18 comparisons (arms not yet run still count). SECONDARY (descriptive, uncorrected): each arm vs the unaugmented model, F1 by implicit type, P / R, pool statistics (experiments/pool_stats.py, train-side). Test is decoded once for the family. A result of 'all LLM labellers below the method' is as reportable as the opposite. Jobs run one after another on one RTX Pro 6000.",
+      "openai_key": false,
+      "status": "planned",
+      "targets": [
+        {
+          "run": "ls_vi_g7",
+          "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_g7.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 50
+        },
+        {
+          "run": "ls_rest_g7",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_g7.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 20
+        },
+        {
+          "run": "ls_laptop_g7",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_g7.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 38
+        },
+        {
+          "run": "ls_vi_l8",
+          "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_l8.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 50
+        },
+        {
+          "run": "ls_rest_l8",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_l8.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 20
+        },
+        {
+          "run": "ls_laptop_l8",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_l8.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 38
+        }
+      ]
     }
   }
 }

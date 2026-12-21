@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/st_pool_train.jsonl",
+ "texts_in": 15907,
+ "texts_out": 12122,
+ "quads_out": 31739,
+ "dropped_ungrounded": 4580,
+ "invalid_tuples": 569,
+ "model": "/kaggle/input/models/hectors18/llama-3-1-8b-instruct/transformers/default/1"
+}
