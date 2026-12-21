@@ -1295,6 +1295,85 @@
           "est_min": 38
         }
       ]
+    },
+    "pi": {
+      "goal": "STUDY 3 (pre-registered 2026-12-21 in experiments/PREREG_llm_study_2026-12-21_approved.md, before any run): does the instruction format matter for the seq2seq student? Same student (ViT5-base on Vi, T5-base on ACOS), but every input starts with the fixed natural-language instruction of src/train_paraphrase.py --instruction nl. Arms per dataset: pi_<d>_none (gold only) and pi_<d>_prop (gold + vote + ADA joint, text order, batch 8 x 2, lr 1e-4); seeds 42 123 2024 7 99. References with the bare review already exist (cf_none / ac_<d>_none, cv_<d>_v2). PRIMARY: pi_prop vs pi_none, two-sided Welch on per-seed test quad F1, Holm over the 3 datasets. SECONDARY (descriptive): format effect on the unaugmented model, pi_prop vs cv_<d>_v2, F1 by implicit type. Test read once after all 30 runs. One long session (jobs one after another, longest first, so a session cut at 12 h loses only the shortest jobs; the zip is rewritten after every job).",
+      "openai_key": false,
+      "status": "planned",
+      "targets": [
+        {
+          "run": "pi_vi_prop",
+          "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl --aug_path data/aug/cv_vi_vote.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 50
+        },
+        {
+          "run": "pi_rest_prop",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl --aug_path data/aug/cv_rest_vote.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 22
+        },
+        {
+          "run": "pi_laptop_prop",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl --aug_path data/aug/cv_laptop_vote.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 38
+        },
+        {
+          "run": "pi_vi_none",
+          "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --instruction nl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 10
+        },
+        {
+          "run": "pi_rest_none",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --instruction nl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 6
+        },
+        {
+          "run": "pi_laptop_none",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --instruction nl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 10
+        }
+      ]
     }
   }
 }

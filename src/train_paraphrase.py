@@ -79,6 +79,8 @@ def parse_args():
                     help=f"element-order views per review (1..{len(VIEWS)}); 1 = the single default target")
     ap.add_argument("--vote_min", type=int, default=0, help="with --views k: views that must agree on a quad; 0 = majority")
     ap.add_argument("--order_mode", choices=["dlo", "ilo", "mvp"], help="order-based baseline (see docstring)")
+    ap.add_argument("--instruction", choices=["none", "nl"], default="none",
+                    help="nl: every input starts with a fixed natural-language task instruction (INLG-style prompt for the seq2seq student); none (default) = input unchanged")
     ap.add_argument("--tuple_order", choices=["gold", "text"], default="gold",
                     help="order of the quads in a target: annotation order or position in the text")
     ap.add_argument("--order_scores", help="JSON from src/aug/order_scores.py for the training file")
@@ -154,17 +156,25 @@ def set_orders(args):
             args.target_orders[i] = [o for _, o in sorted(zip(v["entropy"], sc["orders"]))][:args.top_k]
 
 
+def instruction_prefix(args):
+    """'' unless --instruction nl. The domain word comes from the training file, so one flag serves the three datasets."""
+    if getattr(args, "instruction", "none") != "nl":
+        return ""
+    domain = "laptop" if "laptop" in str(getattr(args, "train_path", "")) else "restaurant"
+    return f"Extract all aspect sentiment quadruples (category, aspect, opinion, sentiment) from the {domain} review. Review: "
+
+
 def encode(items, args):
     """Training pairs; with views every review appears once per view (input prefixed with the view's order);
     with DLO / ILO once per training order of the review (input unchanged)."""
     if args.tuple_order == "text":
         items = [{**x, "quads": text_order(x["text"], x["quads"])} for x in items]
     if args.target_orders is not None:
-        return [{"text": x["text"], "target": quads_to_target(x["quads"], o)}
+        return [{"text": instruction_prefix(args) + x["text"], "target": quads_to_target(x["quads"], o)}
                 for x in items for o in args.target_orders[x["id"]]]
     if len(args.view_orders) == 1:
-        return [{"text": x["text"], "target": quads_to_target(x["quads"])} for x in items]
-    return [{"text": f"{view_prefix(o)} {x['text']}", "target": quads_to_target(x["quads"], o)}
+        return [{"text": instruction_prefix(args) + x["text"], "target": quads_to_target(x["quads"])} for x in items]
+    return [{"text": f"{view_prefix(o)} {instruction_prefix(args)}{x['text']}", "target": quads_to_target(x["quads"], o)}
             for x in items for o in args.view_orders]
 
 
@@ -186,7 +196,7 @@ def predict(model, tok, items, args, device):
     views, multi = args.view_orders, len(args.view_orders) > 1
     gens = []
     for order in views:
-        src = [f"{view_prefix(order)} {x['text']}" if multi else x["text"] for x in items]
+        src = [f"{view_prefix(order)} {instruction_prefix(args)}{x['text']}" if multi else instruction_prefix(args) + x["text"] for x in items]
         g = []
         for i in range(0, len(src), args.eval_batch_size):
             enc = tok(src[i:i + args.eval_batch_size], max_length=args.max_source_len, truncation=True, padding=True,
