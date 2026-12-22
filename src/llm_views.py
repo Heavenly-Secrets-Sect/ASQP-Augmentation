@@ -148,6 +148,7 @@ def main():
     d = a.dataset
     if a.cmd == "merge":
         return merge(a)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)  # before the model is loaded: a missing folder must not cost a model load
     if not a.hf_model:
         ap.error("label needs --hf_model")
     cats = inventory(d)

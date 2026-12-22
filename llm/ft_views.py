@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--shard", default="")
     ap.add_argument("--offline", type=int, default=1)
     a = ap.parse_args()
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)  # before the model is loaded
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
