@@ -1,233 +1,31 @@
 {
- "round": "lx",
+ "round": "fp",
  "rounds": [
-  "lx"
+  "fp"
  ],
  "budget_hours": 11.5,
  "gpus": 1,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-22 13:40",
+ "created": "2026-12-22 13:43",
  "sessions": [
   {
    "session": 1,
    "jobs": [
-    "q32v_laptop_s1of8"
+    "fp_ft_rest"
    ],
-   "est_hours": 8.47
-  },
-  {
-   "session": 2,
-   "jobs": [
-    "q32v_laptop_s2of8"
-   ],
-   "est_hours": 8.47
-  },
-  {
-   "session": 3,
-   "jobs": [
-    "q32v_laptop_s3of8"
-   ],
-   "est_hours": 8.47
-  },
-  {
-   "session": 4,
-   "jobs": [
-    "q32v_laptop_s4of8"
-   ],
-   "est_hours": 8.47
-  },
-  {
-   "session": 5,
-   "jobs": [
-    "q32v_laptop_s5of8"
-   ],
-   "est_hours": 8.47
-  },
-  {
-   "session": 6,
-   "jobs": [
-    "q32v_laptop_s6of8"
-   ],
-   "est_hours": 8.47
-  },
-  {
-   "session": 7,
-   "jobs": [
-    "q32v_laptop_s7of8"
-   ],
-   "est_hours": 8.47
-  },
-  {
-   "session": 8,
-   "jobs": [
-    "q32v_laptop_s8of8"
-   ],
-   "est_hours": 8.47
-  },
-  {
-   "session": 9,
-   "jobs": [
-    "q32v_rest_s1of3"
-   ],
-   "est_hours": 8.18
-  },
-  {
-   "session": 10,
-   "jobs": [
-    "q32v_rest_s2of3"
-   ],
-   "est_hours": 8.18
-  },
-  {
-   "session": 11,
-   "jobs": [
-    "q32v_rest_s3of3"
-   ],
-   "est_hours": 8.18
+   "est_hours": 3.33
   }
  ],
  "jobs": {
-  "q32v_rest_s1of3": {
-   "id": "q32v_rest_s1of3",
-   "command": "python -u src/llm_views.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out outputs/ls_views/rest_q32v.s1of3.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 1/3",
-   "est_min": 491,
+  "fp_ft_rest": {
+   "id": "fp_ft_rest",
+   "command": "python -u llm/inlg.py train --profile qwen --backend unsloth --offline 1 --model $KM_QWEN7B --dataset rest --seed 42 --out_dir outputs/ft_pilot/rest/seed_42 --element_orders 5 --keep_adapter && head -300 data/aug/acos_rest_pool_train.jsonl > outputs/ft_pilot/in300.jsonl && python -u llm/ft_views.py label --dataset rest --adapter outputs/ft_pilot/rest/seed_42/adapter --model $KM_QWEN7B --in outputs/ft_pilot/in300.jsonl --out outputs/ft_pilot/ft_rest300.jsonl --orders 5 --samples 5 --temp 0.7 --batch 16",
+   "est_min": 200,
    "outputs": [
-    "outputs/ls_views/rest_q32v.s1of3.jsonl",
-    "outputs/ls_views/rest_q32v.s1of3.report.json",
-    "outputs/ls_views/rest_q32v.s1of3.views_cache.jsonl"
+    "outputs/ft_pilot"
    ],
-   "done": "outputs/ls_views/rest_q32v.s1of3.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_rest_s2of3": {
-   "id": "q32v_rest_s2of3",
-   "command": "python -u src/llm_views.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out outputs/ls_views/rest_q32v.s2of3.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 2/3",
-   "est_min": 491,
-   "outputs": [
-    "outputs/ls_views/rest_q32v.s2of3.jsonl",
-    "outputs/ls_views/rest_q32v.s2of3.report.json",
-    "outputs/ls_views/rest_q32v.s2of3.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/rest_q32v.s2of3.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_rest_s3of3": {
-   "id": "q32v_rest_s3of3",
-   "command": "python -u src/llm_views.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out outputs/ls_views/rest_q32v.s3of3.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 3/3",
-   "est_min": 491,
-   "outputs": [
-    "outputs/ls_views/rest_q32v.s3of3.jsonl",
-    "outputs/ls_views/rest_q32v.s3of3.report.json",
-    "outputs/ls_views/rest_q32v.s3of3.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/rest_q32v.s3of3.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_laptop_s1of8": {
-   "id": "q32v_laptop_s1of8",
-   "command": "python -u src/llm_views.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.s1of8.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 1/8",
-   "est_min": 508,
-   "outputs": [
-    "outputs/ls_views/laptop_q32v.s1of8.jsonl",
-    "outputs/ls_views/laptop_q32v.s1of8.report.json",
-    "outputs/ls_views/laptop_q32v.s1of8.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/laptop_q32v.s1of8.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_laptop_s2of8": {
-   "id": "q32v_laptop_s2of8",
-   "command": "python -u src/llm_views.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.s2of8.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 2/8",
-   "est_min": 508,
-   "outputs": [
-    "outputs/ls_views/laptop_q32v.s2of8.jsonl",
-    "outputs/ls_views/laptop_q32v.s2of8.report.json",
-    "outputs/ls_views/laptop_q32v.s2of8.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/laptop_q32v.s2of8.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_laptop_s3of8": {
-   "id": "q32v_laptop_s3of8",
-   "command": "python -u src/llm_views.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.s3of8.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 3/8",
-   "est_min": 508,
-   "outputs": [
-    "outputs/ls_views/laptop_q32v.s3of8.jsonl",
-    "outputs/ls_views/laptop_q32v.s3of8.report.json",
-    "outputs/ls_views/laptop_q32v.s3of8.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/laptop_q32v.s3of8.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_laptop_s4of8": {
-   "id": "q32v_laptop_s4of8",
-   "command": "python -u src/llm_views.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.s4of8.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 4/8",
-   "est_min": 508,
-   "outputs": [
-    "outputs/ls_views/laptop_q32v.s4of8.jsonl",
-    "outputs/ls_views/laptop_q32v.s4of8.report.json",
-    "outputs/ls_views/laptop_q32v.s4of8.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/laptop_q32v.s4of8.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_laptop_s5of8": {
-   "id": "q32v_laptop_s5of8",
-   "command": "python -u src/llm_views.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.s5of8.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 5/8",
-   "est_min": 508,
-   "outputs": [
-    "outputs/ls_views/laptop_q32v.s5of8.jsonl",
-    "outputs/ls_views/laptop_q32v.s5of8.report.json",
-    "outputs/ls_views/laptop_q32v.s5of8.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/laptop_q32v.s5of8.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_laptop_s6of8": {
-   "id": "q32v_laptop_s6of8",
-   "command": "python -u src/llm_views.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.s6of8.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 6/8",
-   "est_min": 508,
-   "outputs": [
-    "outputs/ls_views/laptop_q32v.s6of8.jsonl",
-    "outputs/ls_views/laptop_q32v.s6of8.report.json",
-    "outputs/ls_views/laptop_q32v.s6of8.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/laptop_q32v.s6of8.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_laptop_s7of8": {
-   "id": "q32v_laptop_s7of8",
-   "command": "python -u src/llm_views.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.s7of8.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 7/8",
-   "est_min": 508,
-   "outputs": [
-    "outputs/ls_views/laptop_q32v.s7of8.jsonl",
-    "outputs/ls_views/laptop_q32v.s7of8.report.json",
-    "outputs/ls_views/laptop_q32v.s7of8.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/laptop_q32v.s7of8.report.json",
-   "examples": null,
-   "after": []
-  },
-  "q32v_laptop_s8of8": {
-   "id": "q32v_laptop_s8of8",
-   "command": "python -u src/llm_views.py label --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.s8of8.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 8/8",
-   "est_min": 508,
-   "outputs": [
-    "outputs/ls_views/laptop_q32v.s8of8.jsonl",
-    "outputs/ls_views/laptop_q32v.s8of8.report.json",
-    "outputs/ls_views/laptop_q32v.s8of8.views_cache.jsonl"
-   ],
-   "done": "outputs/ls_views/laptop_q32v.s8of8.report.json",
+   "done": "outputs/ft_pilot/ft_rest300.report.json",
    "examples": null,
    "after": []
   }
