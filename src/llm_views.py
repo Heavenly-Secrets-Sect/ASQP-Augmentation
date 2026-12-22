@@ -106,13 +106,29 @@ def sample(model, tok, prompts, batch, max_new, n, temp, top_p, seed):
     return out
 
 
+def merge(a):
+    """Concatenate the shard outputs in the order of the pool file, give the texts consecutive ids and sum the reports."""
+    pool_pos = {x["id"]: i for i, x in enumerate(load_jsonl(ROOT / a.inp))}
+    rows = [r for f in a.shards for r in load_jsonl(f)]
+    rows.sort(key=lambda r: pool_pos[r["meta"]["source"]])
+    for i, r in enumerate(rows):
+        r["id"] = f"llm-{i:05d}"
+    write_jsonl(Path(a.out), rows)
+    reps = [json.load(open(Path(f).with_suffix(".report.json"))) for f in a.shards]
+    rep = {"in": a.inp, "shards": len(a.shards), "texts_in": sum(r["texts_in"] for r in reps), "texts_out": len(rows), "quads_out": sum(len(r["quads"]) for r in rows),
+           "dropped_ungrounded": sum(r["dropped_ungrounded"] for r in reps), "orders": reps[0]["orders"], "samples": reps[0]["samples"], "temp": reps[0]["temp"],
+           "vote_min": reps[0]["vote_min"], "model": reps[0]["model"], "method": "llm_views"}
+    json.dump(rep, open(Path(a.out).with_suffix(".report.json"), "w"), indent=1)
+    print(json.dumps(rep))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["label"])
+    ap.add_argument("cmd", choices=["label", "merge"])
     ap.add_argument("--dataset", choices=sorted(DATA), required=True)
     ap.add_argument("--in", dest="inp", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--hf_model", required=True)
+    ap.add_argument("--hf_model", default="")
     ap.add_argument("--shots", type=int, default=10)
     ap.add_argument("--shot_seed", type=int, default=42)
     ap.add_argument("--shot_split", default="train")
@@ -126,11 +142,22 @@ def main():
     ap.add_argument("--hf_batch", type=int, default=4, help="prompts per generate() call (each gives --samples answers)")
     ap.add_argument("--hf_max_new", type=int, default=700)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--shard", default="", help="K/N: label only the K-th (1-based) of N contiguous slices of the input, so one run fits a Kaggle session")
+    ap.add_argument("--shards", nargs="*", default=[], help="merge: the shard outputs (jsonl) of one pool")
     a = ap.parse_args()
     d = a.dataset
+    if a.cmd == "merge":
+        return merge(a)
+    if not a.hf_model:
+        ap.error("label needs --hf_model")
     cats = inventory(d)
     train = load_jsonl(ROOT / DATA[d] / f"{a.shot_split}.jsonl")
     items = load_jsonl(ROOT / a.inp)[:a.limit or None]
+    if a.shard:
+        k, n = (int(v) for v in a.shard.split("/"))
+        lo, hi = (k - 1) * len(items) // n, k * len(items) // n
+        items = items[lo:hi]
+        print(f"shard {k}/{n}: texts {lo}..{hi}", flush=True)
     orders = list(range(a.orders))
     shots = {o: shots_block(train, a.shots, a.shot_seed, ORDERS[o]) for o in orders}
     chunks = [items[i:i + a.per_call] for i in range(0, len(items), a.per_call)]

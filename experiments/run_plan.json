@@ -1,31 +1,213 @@
 {
- "round": "lv",
+ "round": "lw",
  "rounds": [
-  "lv"
+  "lw"
  ],
  "budget_hours": 11.5,
  "gpus": 1,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-22 09:33",
+ "created": "2026-12-22 11:18",
  "sessions": [
   {
    "session": 1,
    "jobs": [
-    "lv_q32v_rest300"
+    "q32v_vi_s1of10"
    ],
-   "est_hours": 2.5
+   "est_hours": 7.7
+  },
+  {
+   "session": 2,
+   "jobs": [
+    "q32v_vi_s2of10"
+   ],
+   "est_hours": 7.7
+  },
+  {
+   "session": 3,
+   "jobs": [
+    "q32v_vi_s3of10"
+   ],
+   "est_hours": 7.7
+  },
+  {
+   "session": 4,
+   "jobs": [
+    "q32v_vi_s4of10"
+   ],
+   "est_hours": 7.7
+  },
+  {
+   "session": 5,
+   "jobs": [
+    "q32v_vi_s5of10"
+   ],
+   "est_hours": 7.7
+  },
+  {
+   "session": 6,
+   "jobs": [
+    "q32v_vi_s6of10"
+   ],
+   "est_hours": 7.7
+  },
+  {
+   "session": 7,
+   "jobs": [
+    "q32v_vi_s7of10"
+   ],
+   "est_hours": 7.7
+  },
+  {
+   "session": 8,
+   "jobs": [
+    "q32v_vi_s8of10"
+   ],
+   "est_hours": 7.7
+  },
+  {
+   "session": 9,
+   "jobs": [
+    "q32v_vi_s9of10"
+   ],
+   "est_hours": 7.7
+  },
+  {
+   "session": 10,
+   "jobs": [
+    "q32v_vi_s10of10"
+   ],
+   "est_hours": 7.7
   }
  ],
  "jobs": {
-  "lv_q32v_rest300": {
-   "id": "lv_q32v_rest300",
-   "command": "mkdir -p outputs/ls_pilot_views && head -300 data/aug/acos_rest_pool_train.jsonl > outputs/ls_pilot_views/in300.jsonl && python -u src/llm_views.py label --dataset rest --in outputs/ls_pilot_views/in300.jsonl --out outputs/ls_pilot_views/q32v_rest300.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --limit 300",
-   "est_min": 150,
+  "q32v_vi_s1of10": {
+   "id": "q32v_vi_s1of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s1of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 1/10",
+   "est_min": 462,
    "outputs": [
-    "outputs/ls_pilot_views"
+    "outputs/ls_views/vi_q32v.s1of10.jsonl",
+    "outputs/ls_views/vi_q32v.s1of10.report.json",
+    "outputs/ls_views/vi_q32v.s1of10.views_cache.jsonl"
    ],
-   "done": "outputs/ls_pilot_views/q32v_rest300.report.json",
+   "done": "outputs/ls_views/vi_q32v.s1of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s2of10": {
+   "id": "q32v_vi_s2of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s2of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 2/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s2of10.jsonl",
+    "outputs/ls_views/vi_q32v.s2of10.report.json",
+    "outputs/ls_views/vi_q32v.s2of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s2of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s3of10": {
+   "id": "q32v_vi_s3of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s3of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 3/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s3of10.jsonl",
+    "outputs/ls_views/vi_q32v.s3of10.report.json",
+    "outputs/ls_views/vi_q32v.s3of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s3of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s4of10": {
+   "id": "q32v_vi_s4of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s4of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 4/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s4of10.jsonl",
+    "outputs/ls_views/vi_q32v.s4of10.report.json",
+    "outputs/ls_views/vi_q32v.s4of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s4of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s5of10": {
+   "id": "q32v_vi_s5of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s5of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 5/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s5of10.jsonl",
+    "outputs/ls_views/vi_q32v.s5of10.report.json",
+    "outputs/ls_views/vi_q32v.s5of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s5of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s6of10": {
+   "id": "q32v_vi_s6of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s6of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 6/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s6of10.jsonl",
+    "outputs/ls_views/vi_q32v.s6of10.report.json",
+    "outputs/ls_views/vi_q32v.s6of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s6of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s7of10": {
+   "id": "q32v_vi_s7of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s7of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 7/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s7of10.jsonl",
+    "outputs/ls_views/vi_q32v.s7of10.report.json",
+    "outputs/ls_views/vi_q32v.s7of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s7of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s8of10": {
+   "id": "q32v_vi_s8of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s8of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 8/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s8of10.jsonl",
+    "outputs/ls_views/vi_q32v.s8of10.report.json",
+    "outputs/ls_views/vi_q32v.s8of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s8of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s9of10": {
+   "id": "q32v_vi_s9of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s9of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 9/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s9of10.jsonl",
+    "outputs/ls_views/vi_q32v.s9of10.report.json",
+    "outputs/ls_views/vi_q32v.s9of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s9of10.report.json",
+   "examples": null,
+   "after": []
+  },
+  "q32v_vi_s10of10": {
+   "id": "q32v_vi_s10of10",
+   "command": "python -u src/llm_views.py label --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.s10of10.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --shard 10/10",
+   "est_min": 462,
+   "outputs": [
+    "outputs/ls_views/vi_q32v.s10of10.jsonl",
+    "outputs/ls_views/vi_q32v.s10of10.report.json",
+    "outputs/ls_views/vi_q32v.s10of10.views_cache.jsonl"
+   ],
+   "done": "outputs/ls_views/vi_q32v.s10of10.report.json",
    "examples": null,
    "after": []
   }
