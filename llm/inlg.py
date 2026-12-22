@@ -128,6 +128,11 @@ PROFILES = {
 PROFILE = dict(PROFILES["gemma"], name="gemma")
 END = PROFILE["end"]
 LANGUAGE = {"vi": "Vietnamese", "en": "English"}
+# --element_orders N (qwen profile only): the model is trained and used with N fixed orders of the four fields of every quadruple, the order named in the prompt
+# (MvP-style views for the ft arm of notes/PREREG_llm_study_2026-12-20.md); N = 0 (default) leaves prompt and target exactly as before.
+EL_ORDERS = [("category", "aspect", "opinion", "sentiment"), ("aspect", "opinion", "category", "sentiment"),
+             ("opinion", "aspect", "sentiment", "category"), ("sentiment", "category", "aspect", "opinion"),
+             ("aspect", "category", "sentiment", "opinion")]
 LINE_RE = re.compile(r"quadruplet_list\.append\((\{.*\})\)\s*$")
 POLARITIES = ("positive", "negative", "neutral")
 
@@ -164,10 +169,12 @@ class Labels:
             raise SystemExit(f"{d}: two categories map to the same words")
         self.cat = {w: c for c, w in self.words.items()}
 
-    def target(self, quads):
+    def target(self, quads, order=None):
         nul = PROFILE["null"]
         objs = [{"category": self.words[q["category"]], "aspect": nul if q["aspect"] == NULL else q["aspect"],
                  "sentiment": q["polarity"], "opinion": nul if q["opinion"] == NULL else q["opinion"]} for q in quads]
+        if order:
+            objs = [{k: o[k] for k in order} for o in objs]
         if PROFILE["target"] == "json":
             return json.dumps(objs, ensure_ascii=PROFILE["json_ascii"])
         return "\n".join("quadruplet_list.append(" + json.dumps(o, ensure_ascii=False) + ")" for o in objs)
@@ -228,8 +235,12 @@ class Labels:
         return out, bad
 
 
-def prompt(d, text):
-    return PROFILE["prompt"].format(domain=DATASETS[d]["domain"], review=text, language=LANGUAGE[DATASETS[d]["lang"]])
+def prompt(d, text, order=None):
+    p = PROFILE["prompt"].format(domain=DATASETS[d]["domain"], review=text, language=LANGUAGE[DATASETS[d]["lang"]])
+    if order:  # one extra line naming the order of the fields of each quadruple (qwen profile)
+        assert "+ Input review:" in p, "--element_orders needs the qwen profile"
+        p = p.replace("+ Input review:", "+ Fields of each quadruple, in this order: " + ", ".join(order) + ".\n+ Input review:", 1)
+    return p
 
 
 def end_ids(tok):
@@ -401,6 +412,8 @@ def build_examples(d, a, labels):
     items = train + aug
     if a.tuple_order == "text":
         items = [{**x, "quads": text_order(x["text"], x["quads"])} for x in items]
+    if getattr(a, "element_orders", 0):
+        return [(prompt(d, x["text"], o), labels.target(x["quads"], o)) for x in items for o in EL_ORDERS[:a.element_orders]], len(train), len(aug)
     return [(prompt(d, x["text"]), labels.target(x["quads"])) for x in items], len(train), len(aug)
 
 
@@ -571,7 +584,8 @@ def cmd_train(a):
     if a.backend == "unsloth":
         from unsloth import FastLanguageModel
         FastLanguageModel.for_inference(model)
-    gens = generate(model, tok, [prompt(d, x["text"]) for x in test], a, a.test_beams, a.test_batch, device)
+    o0 = EL_ORDERS[0] if getattr(a, "element_orders", 0) else None
+    gens = generate(model, tok, [prompt(d, x["text"], o0) for x in test], a, a.test_beams, a.test_batch, device)
     recs = []
     for x, g in zip(test, gens):
         pred, bad = labels.parse(g)
@@ -583,7 +597,7 @@ def cmd_train(a):
     dev_metrics = None
     if a.eval_dev:  # sanity check of an implementation only (INLG does not use dev); score printed
         dev = load_jsonl(ds_path(d, "dev"))[:a.limit_test or None]
-        dgens = generate(model, tok, [prompt(d, x["text"]) for x in dev], a, a.test_beams, a.test_batch, device)
+        dgens = generate(model, tok, [prompt(d, x["text"], o0) for x in dev], a, a.test_beams, a.test_batch, device)
         drecs = []
         for x, g in zip(dev, dgens):
             pred, bad = labels.parse(g)
@@ -784,6 +798,7 @@ def main():
     p.add_argument("--train_path", default="", help="replaces the gold train file (RC); default: the dataset's train")
     p.add_argument("--aug_path", nargs="*", default=[])
     p.add_argument("--tuple_order", choices=["gold", "text"], default="gold")
+    p.add_argument("--element_orders", type=int, default=0, choices=[0, 1, 2, 3, 4, 5], help="qwen profile: train every review once per field order (1 to 5 fixed orders), the order named in the prompt; 0 = off (default)")
     p.add_argument("--epochs", type=int, default=5)
     p.add_argument("--lr", type=float, default=2e-4)
     p.add_argument("--batch", type=int, default=0, help="effective batch; 0 = profile (gemma 16 = INLG 4 x grad "
