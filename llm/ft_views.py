@@ -44,6 +44,9 @@ def main():
     a = ap.parse_args()
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)  # before the model is loaded
     import torch
+    import peft.import_utils
+    import peft.tuners.lora.torchao
+    peft.import_utils.is_torchao_available = peft.tuners.lora.torchao.is_torchao_available = lambda: False  # the image ships torchao 0.10, peft wants > 0.16; unused here
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
     I.use_profile("qwen")

@@ -3,11 +3,11 @@
  "rounds": [
   "fp"
  ],
- "budget_hours": 11.5,
+ "budget_hours": 10.5,
  "gpus": 1,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-22 13:43",
+ "created": "2026-12-22 14:16",
  "sessions": [
   {
    "session": 1,
