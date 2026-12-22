@@ -1,0 +1,200 @@
+"""Multi-view LLM labelling (arm q32v of notes/PREREG_llm_study_2026-12-20.md): one LLM, K element orders x S sampled answers per review,
+a quad is kept when at least `vote_min` of the K x S answers contain it (default majority of 25 = 13) and its explicit spans occur in the text
+(same grounding filter as the pool of the method and as src/llm_asqp.py label).
+
+    python src/llm_views.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_q32v.jsonl \
+        --hf_model <folder of the chat model> --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4
+    add --limit 300 for a pilot (writes timing: seconds per order and an extrapolation to the whole pool).
+
+A view = (element order, sample): the prompt names the quadruple elements in one of 5 fixed orders (the shots are rewritten in that order, the answer is
+parsed back to the canonical (category, aspect, opinion, polarity)); each prompt is sampled `samples` times at temperature `temp`.
+Writes <out> (same schema as llm_asqp label), <out>.report.json and <out>.views_cache.jsonl (every raw answer, so a run can be re-voted without the GPU).
+"""
+import argparse
+import collections
+import hashlib
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from asqp_common import NULL, clean_span, load_jsonl, quad_tuple  # noqa: E402
+from aug.st_scorer import as_quads, found, write_jsonl  # noqa: E402
+from llm_asqp import DATA, DOMAIN, POLARITIES, inventory  # noqa: E402
+
+CANON = ("category", "aspect", "opinion", "polarity")
+ORDERS = [("category", "aspect", "opinion", "polarity"), ("aspect", "opinion", "category", "polarity"),
+          ("opinion", "aspect", "polarity", "category"), ("polarity", "category", "aspect", "opinion"),
+          ("aspect", "category", "polarity", "opinion")]
+HELP = {"category": "category: exactly one of: {cats}",
+        "aspect": 'aspect: the words of the review that name the target, copied exactly; "null" if the target is implicit',
+        "opinion": 'opinion: the words of the review that express the opinion, copied exactly; "null" if the opinion is implicit',
+        "polarity": "polarity: positive, negative or neutral"}
+PROMPT = """You extract aspect sentiment quadruples from {domain} reviews.
+A quadruple is [{order}]:
+{fields}
+A review can have several quadruples. Copy spans verbatim from the review (same spelling and spacing); do not translate.
+{shots}Answer with one JSON object only, mapping each review number to its list of quadruples, e.g. {{"1": [[{example}]], "2": []}}.
+
+Reviews:
+{reviews}"""
+
+
+def shots_block(train, k, seed, order):
+    import random
+    if not k:
+        return ""
+    ex = random.Random(seed).sample(train, k)
+    idx = [CANON.index(e) for e in order]
+    lines = [f'Review: {x["text"]}\nQuadruples: {json.dumps([[list(quad_tuple(q))[i] for i in idx] for q in x["quads"]], ensure_ascii=False)}' for x in ex]
+    return "Examples:\n" + "\n\n".join(lines) + "\n\n"
+
+
+def build_prompt(d, cats, shots_by_order, chunk, o):
+    order = ORDERS[o]
+    ex = {"category": json.dumps(cats[0]), "aspect": '"..."', "opinion": '"..."', "polarity": '"positive"'}
+    return PROMPT.format(domain=DOMAIN[d], order=", ".join(order), fields="\n".join("- " + HELP[e].format(cats=", ".join(cats)) for e in order),
+                         shots=shots_by_order[o], example=", ".join(ex[e] for e in order),
+                         reviews="\n".join(f"{j + 1}. {x['text']}" for j, x in enumerate(chunk)))
+
+
+def parse(output, n, cats, order):
+    """{index: [canonical (category, aspect, opinion, polarity), ...]}; invalid tuples are dropped."""
+    m = re.search(r"\{.*\}", output, re.S)
+    res = {i: [] for i in range(1, n + 1)}
+    try:
+        obj = json.loads(m.group(0)) if m else {}
+    except json.JSONDecodeError:
+        return res
+    pos = {e: i for i, e in enumerate(order)}
+    for k, quads in obj.items():
+        if not str(k).isdigit() or int(k) not in res or not isinstance(quads, list):
+            continue
+        for q in quads:
+            if not (isinstance(q, list) and len(q) == 4 and all(isinstance(v, str) for v in q)):
+                continue
+            c, a, o, p = (clean_span(q[pos[e]]) for e in CANON)
+            if c not in cats or p.lower() not in POLARITIES:
+                continue
+            a = NULL if a.lower() in ("null", "none", "") else a
+            o = NULL if o.lower() in ("null", "none", "") else o
+            res[int(k)].append((c, a, o, p.lower()))
+    return res
+
+
+def sample(model, tok, prompts, batch, max_new, n, temp, top_p, seed):
+    """n sampled answers per prompt, longest prompts first; returns {prompt: [n strings]}."""
+    import torch
+    dev = next(model.parameters()).device
+    out, t0 = {}, time.time()
+    todo = sorted(dict.fromkeys(prompts), key=len, reverse=True)
+    for bi, i in enumerate(range(0, len(todo), batch)):
+        part = todo[i:i + batch]
+        texts = [tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True) for p in part]
+        enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(dev)
+        torch.manual_seed(seed + bi)
+        with torch.no_grad():
+            gen = model.generate(**enc, max_new_tokens=max_new, do_sample=True, temperature=temp, top_p=top_p, num_return_sequences=n, pad_token_id=tok.pad_token_id)
+        L = enc["input_ids"].shape[1]
+        dec = tok.batch_decode(gen[:, L:], skip_special_tokens=True)
+        for j, p in enumerate(part):
+            out[p] = dec[j * n:(j + 1) * n]
+        print(f"views: {min(i + batch, len(todo))}/{len(todo)} prompts, {time.time() - t0:.0f}s", flush=True)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["label"])
+    ap.add_argument("--dataset", choices=sorted(DATA), required=True)
+    ap.add_argument("--in", dest="inp", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--hf_model", required=True)
+    ap.add_argument("--shots", type=int, default=10)
+    ap.add_argument("--shot_seed", type=int, default=42)
+    ap.add_argument("--shot_split", default="train")
+    ap.add_argument("--per_call", type=int, default=10)
+    ap.add_argument("--orders", type=int, default=5)
+    ap.add_argument("--samples", type=int, default=5)
+    ap.add_argument("--temp", type=float, default=0.7)
+    ap.add_argument("--top_p", type=float, default=1.0)
+    ap.add_argument("--sample_seed", type=int, default=42)
+    ap.add_argument("--vote_min", type=int, default=0, help="0 = majority of orders x samples")
+    ap.add_argument("--hf_batch", type=int, default=4, help="prompts per generate() call (each gives --samples answers)")
+    ap.add_argument("--hf_max_new", type=int, default=700)
+    ap.add_argument("--limit", type=int, default=0)
+    a = ap.parse_args()
+    d = a.dataset
+    cats = inventory(d)
+    train = load_jsonl(ROOT / DATA[d] / f"{a.shot_split}.jsonl")
+    items = load_jsonl(ROOT / a.inp)[:a.limit or None]
+    orders = list(range(a.orders))
+    shots = {o: shots_block(train, a.shots, a.shot_seed, ORDERS[o]) for o in orders}
+    chunks = [items[i:i + a.per_call] for i in range(0, len(items), a.per_call)]
+    prompts = {(ci, o): build_prompt(d, cats, shots, chunk, o) for ci, chunk in enumerate(chunks) for o in orders}
+    vote_min = a.vote_min or (a.orders * a.samples) // 2 + 1
+    cache_path = Path(a.out).with_suffix(".views_cache.jsonl")
+    cache = {}
+    if cache_path.exists():
+        for line in open(cache_path, encoding="utf-8"):
+            r = json.loads(line)
+            cache[r["key"]] = r["outputs"]
+    key = lambda p: hashlib.sha256(f"{a.hf_model}|{a.temp}|{a.top_p}|{a.samples}|{a.sample_seed}|{p}".encode()).hexdigest()  # noqa: E731
+    need = [p for p in dict.fromkeys(prompts.values()) if key(p) not in cache]
+    timing = {}
+    if need:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(a.hf_model, padding_side="left")
+        if tok.pad_token is None:
+            tok.pad_token = tok.eos_token
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        t0 = time.time()
+        model = AutoModelForCausalLM.from_pretrained(a.hf_model, torch_dtype=torch.bfloat16 if dev == "cuda" else torch.float32).to(dev).eval()
+        timing["load_s"] = round(time.time() - t0, 1)
+        with open(cache_path, "a", encoding="utf-8") as cf:
+            for o in orders:  # one order at a time, so the timing of each order is known
+                part = [p for (ci, oo), p in prompts.items() if oo == o and key(p) not in cache]
+                if not part:
+                    continue
+                t1 = time.time()
+                got = sample(model, tok, part, a.hf_batch, a.hf_max_new, a.samples, a.temp, a.top_p, a.sample_seed + 1000 * o)
+                timing[f"order{o}_s"] = round(time.time() - t1, 1)
+                timing[f"order{o}_prompts"] = len(part)
+                for p, outs in got.items():
+                    cache[key(p)] = outs
+                    cf.write(json.dumps({"key": key(p), "outputs": outs}, ensure_ascii=False) + "\n")
+                cf.flush()
+    # vote
+    out, dropped, per_view_quads, n_views = [], 0, collections.Counter(), a.orders * a.samples
+    votes_by_item = [collections.Counter() for _ in items]
+    for (ci, o), p in prompts.items():
+        chunk = chunks[ci]
+        for s_out in cache[key(p)]:
+            res = parse(s_out, len(chunk), set(cats), ORDERS[o])
+            for j in range(len(chunk)):
+                qs = set(res[j + 1])
+                per_view_quads[o] += len(qs)
+                votes_by_item[ci * a.per_call + j].update(qs)
+    for x, votes in zip(items, votes_by_item):
+        keep = [q for q, c in votes.items() if c >= vote_min and found(q[1], x["text"]) and found(q[2], x["text"])]
+        dropped += sum(1 for q, c in votes.items() if c >= vote_min) - len(keep)
+        if keep:
+            out.append({"id": f"llm-{len(out):05d}", "text": x["text"], "quads": as_quads(sorted(keep)), "meta": {"method": "llm_views", "source": x["id"]}})
+    write_jsonl(Path(a.out), out)
+    rep = {"in": a.inp, "texts_in": len(items), "texts_out": len(out), "quads_out": sum(len(x["quads"]) for x in out), "dropped_ungrounded": dropped,
+           "orders": a.orders, "samples": a.samples, "temp": a.temp, "vote_min": vote_min, "views": n_views, "model": a.hf_model,
+           "quads_per_view": {str(o): round(per_view_quads[o] / max(1, len(items) * a.samples), 2) for o in orders}, "timing": timing}
+    if timing and len(items):
+        total = sum(v for k, v in timing.items() if k.endswith("_s") and k.startswith("order"))
+        rep["seconds_per_text_all_views"] = round(total / len(items), 3)
+        rep["extrapolation_pool_hours"] = {"48513_texts": round(total / len(items) * 48513 / 3600, 1)}
+    json.dump(rep, open(Path(a.out).with_suffix(".report.json"), "w"), indent=1)
+    print(json.dumps(rep))
+
+
+if __name__ == "__main__":
+    main()

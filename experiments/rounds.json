@@ -1754,6 +1754,22 @@
           "done": "outputs/ls_select/laptop_l8/test_predictions.jsonl"
         }
       ]
+    },
+    "lv": {
+      "goal": "PILOT of the q32v cost (decided 2026-12-22 after the selection step lsi chose Qwen2.5-32B; no model is trained, no test data is touched): Qwen2.5-32B-Instruct labels the first 300 texts of the ACOS Rest pool with 25 views (5 element orders x 5 samples, T = 0.7, 10 shots, shot seed 42, quad kept if >= 13 of 25 agree and its spans are in the text; src/llm_views.py). The report gives seconds per order and an extrapolation to the whole pool (48,513 texts); greedy single pass took 458 min for the whole pool, so 25 views would be about 190 h if the cost were linear. The output is not used as a training pool.",
+      "openai_key": false,
+      "status": "pilot",
+      "targets": [
+        {
+          "id": "lv_q32v_rest300",
+          "command": "mkdir -p outputs/ls_pilot_views && head -300 data/aug/acos_rest_pool_train.jsonl > outputs/ls_pilot_views/in300.jsonl && python -u src/llm_views.py label --dataset rest --in outputs/ls_pilot_views/in300.jsonl --out outputs/ls_pilot_views/q32v_rest300.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4 --per_call 10 --limit 300",
+          "est_min": 150,
+          "outputs": [
+            "outputs/ls_pilot_views"
+          ],
+          "done": "outputs/ls_pilot_views/q32v_rest300.report.json"
+        }
+      ]
     }
   }
 }
