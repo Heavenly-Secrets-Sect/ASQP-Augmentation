@@ -2031,6 +2031,46 @@
           "done": "outputs/ft_pilot/ft_rest300.report.json"
         }
       ]
+    },
+    "ft": {
+      "goal": "FT POOL LABELLING (arm ft of notes/PREREG_llm_study_2026-12-20.md, approved 2026-12-21): Qwen2.5-7B-Instruct + LoRA (INLG recipe, qwen profile, Unsloth, 5 field orders, 5 epochs, seed 42) is trained on the GOLD train set of each dataset, then labels the whole pool with 25 views (5 orders x 5 samples, T 0.7, vote >= 13/25, grounded; llm/ft_views.py). One job per dataset so that one adapter labels one pool. Cost from round fp.2: Rest, 300 texts took 1.03 s/text for 25 views and training took 10.7 min; estimates: Rest 11,511 texts ~3.3 h, Vi 15,907 texts ~2 s/text, Laptop 21,095 texts ~1.5 s/text. No test result of the training step is used.",
+      "openai_key": "no",
+      "status": "planned",
+      "targets": [
+        {
+          "id": "ft_vi",
+          "command": "python -u llm/inlg.py train --profile qwen --backend unsloth --offline 1 --model $KM_QWEN7B --dataset vi --seed 42 --out_dir outputs/ft_adapters/vi/seed_42 --element_orders 5 --keep_adapter && python -u llm/ft_views.py label --dataset vi --adapter outputs/ft_adapters/vi/seed_42/adapter --model $KM_QWEN7B --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_ft.jsonl --orders 5 --samples 5 --temp 0.7 --batch 16",
+          "est_min": 570,
+          "outputs": [
+            "outputs/ls_views/vi_ft.jsonl",
+            "outputs/ls_views/vi_ft.report.json",
+            "outputs/ls_views/vi_ft.views_cache.jsonl"
+          ],
+          "done": "outputs/ls_views/vi_ft.report.json"
+        },
+        {
+          "id": "ft_rest",
+          "command": "python -u llm/inlg.py train --profile qwen --backend unsloth --offline 1 --model $KM_QWEN7B --dataset rest --seed 42 --out_dir outputs/ft_adapters/rest/seed_42 --element_orders 5 --keep_adapter && python -u llm/ft_views.py label --dataset rest --adapter outputs/ft_adapters/rest/seed_42/adapter --model $KM_QWEN7B --in data/aug/acos_rest_pool_train.jsonl --out outputs/ls_views/rest_ft.jsonl --orders 5 --samples 5 --temp 0.7 --batch 16",
+          "est_min": 230,
+          "outputs": [
+            "outputs/ls_views/rest_ft.jsonl",
+            "outputs/ls_views/rest_ft.report.json",
+            "outputs/ls_views/rest_ft.views_cache.jsonl"
+          ],
+          "done": "outputs/ls_views/rest_ft.report.json"
+        },
+        {
+          "id": "ft_laptop",
+          "command": "python -u llm/inlg.py train --profile qwen --backend unsloth --offline 1 --model $KM_QWEN7B --dataset laptop --seed 42 --out_dir outputs/ft_adapters/laptop/seed_42 --element_orders 5 --keep_adapter && python -u llm/ft_views.py label --dataset laptop --adapter outputs/ft_adapters/laptop/seed_42/adapter --model $KM_QWEN7B --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_ft.jsonl --orders 5 --samples 5 --temp 0.7 --batch 16",
+          "est_min": 570,
+          "outputs": [
+            "outputs/ls_views/laptop_ft.jsonl",
+            "outputs/ls_views/laptop_ft.report.json",
+            "outputs/ls_views/laptop_ft.views_cache.jsonl"
+          ],
+          "done": "outputs/ls_views/laptop_ft.report.json"
+        }
+      ]
     }
   }
 }
