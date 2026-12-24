@@ -4,6 +4,7 @@ a quad is kept when at least `vote_min` of the K x S answers contain it (default
 
     python src/llm_views.py label --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_q32v.jsonl \
         --hf_model <folder of the chat model> --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --hf_batch 4
+    add --backend vllm to sample with vLLM instead of HF generate (same prompts and sampling parameters, src/vllm_sampler.py)
     add --limit 300 for a pilot (writes timing: seconds per order and an extrapolation to the whole pool).
 
 A view = (element order, sample): the prompt names the quadruple elements in one of 5 fixed orders (the shots are rewritten in that order, the answer is
@@ -24,6 +25,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from asqp_common import NULL, clean_span, load_jsonl, quad_tuple  # noqa: E402
 from aug.st_scorer import as_quads, found, write_jsonl  # noqa: E402
 from llm_asqp import DATA, DOMAIN, POLARITIES, inventory  # noqa: E402
+import vllm_sampler as VS  # noqa: E402  (vllm itself is imported only by --backend vllm)
 
 CANON = ("category", "aspect", "opinion", "polarity")
 ORDERS = [("category", "aspect", "opinion", "polarity"), ("aspect", "opinion", "category", "polarity"),
@@ -59,6 +61,15 @@ def build_prompt(d, cats, shots_by_order, chunk, o):
     return PROMPT.format(domain=DOMAIN[d], order=", ".join(order), fields="\n".join("- " + HELP[e].format(cats=", ".join(cats)) for e in order),
                          shots=shots_by_order[o], example=", ".join(ex[e] for e in order),
                          reviews="\n".join(f"{j + 1}. {x['text']}" for j, x in enumerate(chunk)))
+
+
+def is_json(output):
+    """False when the answer holds no complete JSON object (cut at the length cap or malformed): parse() then finds no quad for any of its reviews."""
+    m = re.search(r"\{.*\}", output, re.S)
+    try:
+        return bool(m) and isinstance(json.loads(m.group(0)), dict)
+    except json.JSONDecodeError:
+        return False
 
 
 def parse(output, n, cats, order):
@@ -140,7 +151,10 @@ def main():
     ap.add_argument("--sample_seed", type=int, default=42)
     ap.add_argument("--vote_min", type=int, default=0, help="0 = majority of orders x samples")
     ap.add_argument("--hf_batch", type=int, default=4, help="prompts per generate() call (each gives --samples answers)")
-    ap.add_argument("--hf_max_new", type=int, default=700)
+    ap.add_argument("--hf_max_new", type=int, default=700, help="length cap of one answer, both backends. 700 cuts about a third of the Vi answers of Qwen2.5-32B: use 1024")
+    ap.add_argument("--backend", choices=["hf", "vllm"], default="hf")
+    ap.add_argument("--gpu_util", type=float, default=0.92, help="vllm: share of the GPU memory it may take")
+    ap.add_argument("--vllm_block", type=int, default=256, help="vllm: prompts per generate() call; the cache is written after each")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--shard", default="", help="K/N: label only the K-th (1-based) of N contiguous slices of the input, so one run fits a Kaggle session")
     ap.add_argument("--shards", nargs="*", default=[], help="merge: the shard outputs (jsonl) of one pool")
@@ -165,15 +179,34 @@ def main():
     prompts = {(ci, o): build_prompt(d, cats, shots, chunk, o) for ci, chunk in enumerate(chunks) for o in orders}
     vote_min = a.vote_min or (a.orders * a.samples) // 2 + 1
     cache_path = Path(a.out).with_suffix(".views_cache.jsonl")
-    cache = {}
-    if cache_path.exists():
-        for line in open(cache_path, encoding="utf-8"):
-            r = json.loads(line)
-            cache[r["key"]] = r["outputs"]
-    key = lambda p: hashlib.sha256(f"{a.hf_model}|{a.temp}|{a.top_p}|{a.samples}|{a.sample_seed}|{p}".encode()).hexdigest()  # noqa: E731
+    cache = VS.read_cache(cache_path)
+    tag = "" if a.backend == "hf" else f"vllm|{a.hf_max_new}|"  # hf keys unchanged; answers of the two backends or of two caps never mix
+    key = lambda p: hashlib.sha256(f"{tag}{a.hf_model}|{a.temp}|{a.top_p}|{a.samples}|{a.sample_seed}|{p}".encode()).hexdigest()  # noqa: E731
     need = [p for p in dict.fromkeys(prompts.values()) if key(p) not in cache]
-    timing = {}
-    if need:
+    timing, stats = {}, {}
+    if need and a.backend == "vllm":
+        from transformers import AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(a.hf_model)
+        ids = {p: tok(tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True), add_special_tokens=False)["input_ids"] for p in need}
+        gen = VS.defaults(a.hf_model)
+        print(f"vllm: {len(need)} prompts, longest {max(map(len, ids.values()))} tokens, {gen}", flush=True)
+        t0 = time.time()
+        llm = VS.load(a.hf_model, max(map(len, ids.values())) + a.hf_max_new + 8, a.gpu_util)
+        timing["load_s"] = round(time.time() - t0, 1)
+        with open(cache_path, "a", encoding="utf-8") as cf:
+            for o in orders:
+                part = list(dict.fromkeys(p for (ci, oo), p in prompts.items() if oo == o and key(p) not in cache))
+                if not part:
+                    continue
+                t1 = time.time()
+                for p, outs in VS.sample(llm, part, [ids[p] for p in part], a.samples, a.temp, a.top_p, a.hf_max_new, a.sample_seed + 1000 * o, gen,
+                                         block=a.vllm_block, label=f"order {o + 1}/{len(orders)}", stats=stats):
+                    cache[key(p)] = outs
+                    cf.write(json.dumps({"key": key(p), "outputs": outs}, ensure_ascii=False) + "\n")
+                    cf.flush()
+                timing[f"order{o}_s"] = round(time.time() - t1, 1)
+                timing[f"order{o}_prompts"] = len(part)
+    elif need:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         tok = AutoTokenizer.from_pretrained(a.hf_model, padding_side="left")
@@ -199,9 +232,12 @@ def main():
     # vote
     out, dropped, per_view_quads, n_views = [], 0, collections.Counter(), a.orders * a.samples
     votes_by_item = [collections.Counter() for _ in items]
+    n_answers = no_json = 0
     for (ci, o), p in prompts.items():
         chunk = chunks[ci]
         for s_out in cache[key(p)]:
+            n_answers += 1
+            no_json += not is_json(s_out)
             res = parse(s_out, len(chunk), set(cats), ORDERS[o])
             for j in range(len(chunk)):
                 qs = set(res[j + 1])
@@ -214,7 +250,8 @@ def main():
             out.append({"id": f"llm-{len(out):05d}", "text": x["text"], "quads": as_quads(sorted(keep)), "meta": {"method": "llm_views", "source": x["id"]}})
     write_jsonl(Path(a.out), out)
     rep = {"in": a.inp, "texts_in": len(items), "texts_out": len(out), "quads_out": sum(len(x["quads"]) for x in out), "dropped_ungrounded": dropped,
-           "orders": a.orders, "samples": a.samples, "temp": a.temp, "vote_min": vote_min, "views": n_views, "model": a.hf_model,
+           "orders": a.orders, "samples": a.samples, "temp": a.temp, "vote_min": vote_min, "views": n_views, "model": a.hf_model, "backend": a.backend, "max_new": a.hf_max_new,
+           "answers_without_json": no_json, "answers": n_answers, "sampler_stats": stats,
            "quads_per_view": {str(o): round(per_view_quads[o] / max(1, len(items) * a.samples), 2) for o in orders}, "timing": timing}
     if timing and len(items):
         total = sum(v for k, v in timing.items() if k.endswith("_s") and k.startswith("order"))
@@ -222,6 +259,8 @@ def main():
         rep["extrapolation_pool_hours"] = {"48513_texts": round(total / len(items) * 48513 / 3600, 1)}
     json.dump(rep, open(Path(a.out).with_suffix(".report.json"), "w"), indent=1)
     print(json.dumps(rep))
+    if no_json > 0.05 * n_answers:
+        print(f"WARNING: {no_json}/{n_answers} answers hold no complete JSON, their reviews lost those votes; is --hf_max_new {a.hf_max_new} too low?", flush=True)
 
 
 if __name__ == "__main__":

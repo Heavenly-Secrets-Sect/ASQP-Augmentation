@@ -1,0 +1,93 @@
+{
+ "_doc": "Jobs of scripts/modal_llm.py: the labelling left in Study 1 (notes/PREREG_llm_study_2026-12-20.md), replacing the unfinished rounds lw, lx and ft of rounds.json. Same prompts, shots, orders, samples, temperature and vote as registered; changes, logged in notes/DEVIATIONS.md (2026-12-24): vLLM instead of HF generate, and an answer cap of 1024 tokens for q32v (700 cut 31 % of the Vi answers; the single-pass arms used 1024). Nothing here is run before the pilot passed the rule in scripts/compare_views.py.",
+ "check": "python3 scripts/compare_views.py --dataset vi --in data/aug/st_pool_train.jsonl --a outputs/ls_views/vi_q32v.s1of10 --b outputs/vllm_pilot/vi_q32v --cut_b 700 --tok Qwen/Qwen2.5-7B-Instruct",
+ "data": [
+  "data/acos/laptop",
+  "data/acos/rest",
+  "data/aug/acos_laptop_pool_train.jsonl",
+  "data/aug/acos_rest_pool_train.jsonl",
+  "data/aug/st_pool_train.jsonl",
+  "data/restaurant_v1"
+ ],
+ "jobs": {
+  "pilot": {
+   "what": "q32v on the texts of HF shard 1 of Vi (1,590 reviews): speed, price, and equivalence with the HF answers",
+   "est_tokens_out": 2800000.0,
+   "steps": [
+    {
+     "image": "vllm",
+     "command": "python -u src/llm_views.py label --backend vllm --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/vllm_pilot/vi_q32v.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --per_call 10 --hf_max_new 1024 --limit 1590"
+    }
+   ]
+  },
+  "q32v_vi": {
+   "what": "arm q32v: the whole vi pool, 25 views",
+   "est_tokens_out": 27800000.0,
+   "steps": [
+    {
+     "image": "vllm",
+     "command": "python -u src/llm_views.py label --backend vllm --dataset vi --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_q32v.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --per_call 10 --hf_max_new 1024"
+    }
+   ]
+  },
+  "q32v_rest": {
+   "what": "arm q32v: the whole rest pool, 25 views",
+   "est_tokens_out": 9800000.0,
+   "steps": [
+    {
+     "image": "vllm",
+     "command": "python -u src/llm_views.py label --backend vllm --dataset rest --in data/aug/acos_rest_pool_train.jsonl --out outputs/ls_views/rest_q32v.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --per_call 10 --hf_max_new 1024"
+    }
+   ]
+  },
+  "q32v_laptop": {
+   "what": "arm q32v: the whole laptop pool, 25 views",
+   "est_tokens_out": 18200000.0,
+   "steps": [
+    {
+     "image": "vllm",
+     "command": "python -u src/llm_views.py label --backend vllm --dataset laptop --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_q32v.jsonl --hf_model $KM_QWEN32B --shots 10 --shot_seed 42 --orders 5 --samples 5 --temp 0.7 --per_call 10 --hf_max_new 1024"
+    }
+   ]
+  },
+  "ft_vi": {
+   "what": "arm ft: Qwen2.5-7B LoRA trained on the gold vi train set, then the whole pool, 25 views",
+   "steps": [
+    {
+     "image": "unsloth",
+     "command": "[ -f outputs/ft_adapters/vi/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen --backend unsloth --offline 1 --model $KM_QWEN7B --dataset vi --seed 42 --out_dir outputs/ft_adapters/vi/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters/vi/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --dataset vi --adapter outputs/ft_adapters/vi/seed_42/adapter --model $KM_QWEN7B --merged /models/ft_merged_vi_s42"
+    },
+    {
+     "image": "vllm",
+     "command": "python -u llm/ft_views.py label --backend vllm --merged /models/ft_merged_vi_s42 --dataset vi --adapter outputs/ft_adapters/vi/seed_42/adapter --model $KM_QWEN7B --in data/aug/st_pool_train.jsonl --out outputs/ls_views/vi_ft.jsonl --orders 5 --samples 5 --temp 0.7"
+    }
+   ]
+  },
+  "ft_rest": {
+   "what": "arm ft: Qwen2.5-7B LoRA trained on the gold rest train set, then the whole pool, 25 views",
+   "steps": [
+    {
+     "image": "unsloth",
+     "command": "[ -f outputs/ft_adapters/rest/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen --backend unsloth --offline 1 --model $KM_QWEN7B --dataset rest --seed 42 --out_dir outputs/ft_adapters/rest/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters/rest/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --dataset rest --adapter outputs/ft_adapters/rest/seed_42/adapter --model $KM_QWEN7B --merged /models/ft_merged_rest_s42"
+    },
+    {
+     "image": "vllm",
+     "command": "python -u llm/ft_views.py label --backend vllm --merged /models/ft_merged_rest_s42 --dataset rest --adapter outputs/ft_adapters/rest/seed_42/adapter --model $KM_QWEN7B --in data/aug/acos_rest_pool_train.jsonl --out outputs/ls_views/rest_ft.jsonl --orders 5 --samples 5 --temp 0.7"
+    }
+   ]
+  },
+  "ft_laptop": {
+   "what": "arm ft: Qwen2.5-7B LoRA trained on the gold laptop train set, then the whole pool, 25 views",
+   "steps": [
+    {
+     "image": "unsloth",
+     "command": "[ -f outputs/ft_adapters/laptop/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen --backend unsloth --offline 1 --model $KM_QWEN7B --dataset laptop --seed 42 --out_dir outputs/ft_adapters/laptop/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters/laptop/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --dataset laptop --adapter outputs/ft_adapters/laptop/seed_42/adapter --model $KM_QWEN7B --merged /models/ft_merged_laptop_s42"
+    },
+    {
+     "image": "vllm",
+     "command": "python -u llm/ft_views.py label --backend vllm --merged /models/ft_merged_laptop_s42 --dataset laptop --adapter outputs/ft_adapters/laptop/seed_42/adapter --model $KM_QWEN7B --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_ft.jsonl --orders 5 --samples 5 --temp 0.7"
+    }
+   ]
+  }
+ }
+}

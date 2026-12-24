@@ -5,6 +5,10 @@ labels the pool with 25 views (5 field orders x 5 samples at T 0.7); a quad is k
         --in data/aug/acos_rest_pool_train.jsonl --out data/aug/ls_rest_ft.jsonl [--shard K/N] [--limit N]
 
 Same output schema, report and raw-answer cache as src/llm_views.py (the votes can be recomputed without the GPU). The adapter is merged into the base weights for sampling.
+
+vLLM (src/vllm_sampler.py) samples from the merged weights on disk, so its image needs no peft:
+    python llm/ft_views.py merge --dataset rest --adapter <adapter> --model <base> --merged <folder>
+    python llm/ft_views.py label ... --backend vllm --merged <folder>
 """
 import argparse
 import collections
@@ -20,16 +24,43 @@ sys.path.insert(0, str(ROOT / "src"))
 import inlg as I  # noqa: E402
 from asqp_common import load_jsonl  # noqa: E402
 from aug.st_scorer import as_quads, found, write_jsonl  # noqa: E402
+import vllm_sampler as VS  # noqa: E402
+
+
+def load_merged(a, dev):
+    """Base model in bf16 (fp32 on CPU) with the adapter merged in."""
+    import torch
+    import peft.import_utils
+    import peft.tuners.lora.torchao
+    peft.import_utils.is_torchao_available = peft.tuners.lora.torchao.is_torchao_available = lambda: False  # the image ships torchao 0.10, peft wants > 0.16; unused here
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM
+    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16 if dev == "cuda" else torch.float32, local_files_only=bool(a.offline)).to(dev)
+    return PeftModel.from_pretrained(model, a.adapter).merge_and_unload().eval()
+
+
+def merge(a):
+    import torch
+    from transformers import AutoTokenizer
+    if not a.merged:
+        raise SystemExit("merge needs --merged")
+    load_merged(a, "cuda" if torch.cuda.is_available() else "cpu").save_pretrained(a.merged)
+    AutoTokenizer.from_pretrained(a.model, local_files_only=bool(a.offline)).save_pretrained(a.merged)
+    print("merged weights:", a.merged, flush=True)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["label"])
+    ap.add_argument("cmd", choices=["label", "merge"])
     ap.add_argument("--dataset", required=True, choices=sorted(I.DATASETS))
     ap.add_argument("--adapter", required=True)
     ap.add_argument("--model", required=True, help="base model folder (the one the adapter was trained on)")
-    ap.add_argument("--in", dest="inp", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--in", dest="inp")
+    ap.add_argument("--out")
+    ap.add_argument("--backend", choices=["hf", "vllm"], default="hf")
+    ap.add_argument("--merged", default="", help="folder of the merged weights: written by merge, read by label --backend vllm")
+    ap.add_argument("--gpu_util", type=float, default=0.92)
+    ap.add_argument("--vllm_block", type=int, default=2048, help="vllm: prompts per generate() call; the cache is written after each")
     ap.add_argument("--orders", type=int, default=5)
     ap.add_argument("--samples", type=int, default=5)
     ap.add_argument("--temp", type=float, default=0.7)
@@ -42,13 +73,12 @@ def main():
     ap.add_argument("--shard", default="")
     ap.add_argument("--offline", type=int, default=1)
     a = ap.parse_args()
+    if a.cmd == "merge":
+        return merge(a)
+    if not (a.inp and a.out) or (a.backend == "vllm" and not a.merged):
+        ap.error("label needs --in and --out, and --merged with --backend vllm")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)  # before the model is loaded
-    import torch
-    import peft.import_utils
-    import peft.tuners.lora.torchao
-    peft.import_utils.is_torchao_available = peft.tuners.lora.torchao.is_torchao_available = lambda: False  # the image ships torchao 0.10, peft wants > 0.16; unused here
-    from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoTokenizer
     I.use_profile("qwen")
     d = a.dataset
     labels = I.Labels(d)
@@ -58,28 +88,41 @@ def main():
         items = items[(k - 1) * len(items) // n: k * len(items) // n]
     orders = I.EL_ORDERS[:a.orders]
     vote_min = a.vote_min or (a.orders * a.samples) // 2 + 1
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(a.model, padding_side="left", local_files_only=bool(a.offline))
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
+    all_prompts = [[I.prompt(d, x["text"], order) for x in items] for order in orders]
+    stats = {}
     t0 = time.time()
-    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16 if dev == "cuda" else torch.float32, local_files_only=bool(a.offline)).to(dev)
-    model = PeftModel.from_pretrained(model, a.adapter).merge_and_unload().eval()
+    if a.backend == "vllm":
+        gen_cfg = VS.defaults(a.model)  # of the base model, whose generation_config the HF path uses
+        ids = {p: tok(p, add_special_tokens=False)["input_ids"] for ps in all_prompts for p in ps}
+        print(f"vllm: {len(ids)} prompts, longest {max(map(len, ids.values()))} tokens, {gen_cfg}", flush=True)
+        llm = VS.load(a.merged, max(map(len, ids.values())) + a.max_new + 8, a.gpu_util, max_num_seqs=1024)
+    else:
+        import torch
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        model = load_merged(a, dev)
     timing = {"load_s": round(time.time() - t0, 1)}
     stop = I.end_ids(tok)
     cache_path = Path(a.out).with_suffix(".views_cache.jsonl")
-    cache = {}
-    if cache_path.exists():
-        for line in open(cache_path, encoding="utf-8"):
-            r = json.loads(line)
-            cache[r["key"]] = r["outputs"]
-    key = lambda p: hashlib.sha256(f"{a.adapter}|{a.temp}|{a.top_p}|{a.samples}|{a.sample_seed}|{p}".encode()).hexdigest()  # noqa: E731
+    cache = VS.read_cache(cache_path)
+    tag = "" if a.backend == "hf" else f"vllm|{a.max_new}|"  # hf keys unchanged; answers of the two backends never mix
+    key = lambda p: hashlib.sha256(f"{tag}{a.adapter}|{a.temp}|{a.top_p}|{a.samples}|{a.sample_seed}|{p}".encode()).hexdigest()  # noqa: E731
     answers = collections.defaultdict(list)  # item index -> list of the 25 generations
     with open(cache_path, "a", encoding="utf-8") as cf:
         for oi, order in enumerate(orders):
-            prompts = [I.prompt(d, x["text"], order) for x in items]
+            prompts = all_prompts[oi]
             todo = [i for i, p in enumerate(prompts) if key(p) not in cache]
             t1 = time.time()
+            if a.backend == "vllm" and todo:
+                part = list(dict.fromkeys(prompts[i] for i in todo))
+                for p, outs in VS.sample(llm, part, [ids[p] for p in part], a.samples, a.temp, a.top_p, a.max_new, a.sample_seed + 1000 * oi, gen_cfg, stop_ids=stop,
+                                         block=a.vllm_block, label=f"order {oi + 1}/{len(orders)}", stats=stats):
+                    cache[key(p)] = outs
+                    cf.write(json.dumps({"key": key(p), "outputs": outs}, ensure_ascii=False) + "\n")
+                    cf.flush()
+                todo = []
             todo.sort(key=lambda i: len(prompts[i]), reverse=True)
             for bi, s in enumerate(range(0, len(todo), a.batch)):
                 part = todo[s:s + a.batch]
@@ -112,7 +155,7 @@ def main():
     write_jsonl(Path(a.out), out)
     total = sum(v for k2, v in timing.items() if k2.startswith("order"))
     rep = {"in": a.inp, "texts_in": len(items), "texts_out": len(out), "quads_out": sum(len(x["quads"]) for x in out), "dropped_ungrounded": dropped, "invalid_answers": invalid,
-           "orders": a.orders, "samples": a.samples, "temp": a.temp, "vote_min": vote_min, "model": a.model, "adapter": a.adapter, "timing": timing,
+           "orders": a.orders, "samples": a.samples, "temp": a.temp, "vote_min": vote_min, "model": a.model, "adapter": a.adapter, "timing": timing, "backend": a.backend, "max_new": a.max_new, "sampler_stats": stats,
            "seconds_per_text_all_views": round(total / max(1, len(items)), 3)}
     json.dump(rep, open(Path(a.out).with_suffix(".report.json"), "w"), indent=1)
     print(json.dumps(rep))
