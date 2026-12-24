@@ -151,7 +151,7 @@ def main():
     ap.add_argument("--sample_seed", type=int, default=42)
     ap.add_argument("--vote_min", type=int, default=0, help="0 = majority of orders x samples")
     ap.add_argument("--hf_batch", type=int, default=4, help="prompts per generate() call (each gives --samples answers)")
-    ap.add_argument("--hf_max_new", type=int, default=700, help="length cap of one answer, both backends. 700 cuts about a third of the Vi answers of Qwen2.5-32B: use 1024")
+    ap.add_argument("--hf_max_new", type=int, default=1024, help="length cap of one answer, both backends (700 until 2026-12-24, which cut about a third of the Vi answers of Qwen2.5-32B)")
     ap.add_argument("--backend", choices=["hf", "vllm"], default="hf")
     ap.add_argument("--gpu_util", type=float, default=0.92, help="vllm: share of the GPU memory it may take")
     ap.add_argument("--vllm_block", type=int, default=256, help="vllm: prompts per generate() call; the cache is written after each")
