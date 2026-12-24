@@ -1,5 +1,5 @@
 {
- "_doc": "Jobs of scripts/modal_llm.py: the labelling left in Study 1 (notes/PREREG_llm_study_2026-12-20.md), replacing the unfinished rounds lw, lx and ft of rounds.json. Same prompts, shots, orders, samples, temperature and vote as registered; changes, logged in notes/DEVIATIONS.md (2026-12-24): vLLM instead of HF generate, and an answer cap of 1024 tokens for q32v (700 cut 31 % of the Vi answers; the single-pass arms used 1024). Nothing here is run before the pilot passed the rule in scripts/compare_views.py.",
+ "_doc": "Jobs of scripts/modal_llm.py: the labelling left in Study 1 (notes/PREREG_llm_study_2026-12-20.md), replacing the unfinished rounds lw, lx and ft of rounds.json. Same prompts, shots, orders, samples, temperature and vote as registered; changes, logged in notes/DEVIATIONS.md (2026-12-24): vLLM instead of HF generate, and an answer cap of 1024 tokens for q32v (700 cut 31 % of the Vi answers; the single-pass arms used 1024). Nothing here is run before the pilot passed the rule in scripts/compare_views.py. Jobs ct_*: the code-versus-text ablation of experiments/PREREG_code_vs_text_2026-12-25.md, independent of Study 1 and of that pilot.",
  "check": "python3 scripts/compare_views.py --dataset vi --in data/aug/st_pool_train.jsonl --a outputs/ls_views/vi_q32v.s1of10 --b outputs/vllm_pilot/vi_q32v --cut_b 700 --tok Qwen/Qwen2.5-7B-Instruct",
  "data": [
   "data/acos/laptop",
@@ -86,6 +86,33 @@
     {
      "image": "vllm",
      "command": "python -u llm/ft_views.py label --backend vllm --merged /models/ft_merged_laptop_s42 --dataset laptop --adapter outputs/ft_adapters/laptop/seed_42/adapter --model $KM_QWEN7B --in data/aug/acos_laptop_pool_train.jsonl --out outputs/ls_views/laptop_ft.jsonl --orders 5 --samples 5 --temp 0.7"
+    }
+   ]
+  },
+  "ct_vi": {
+   "what": "code-versus-text ablation: Gemma-7B + LoRA on the gold vi train set with a plain-text prompt and target, 5 seeds one after another (the code arm took 22 min per seed)",
+   "steps": [
+    {
+     "image": "unsloth",
+     "command": "for s in 42 123 2024 7 99; do python -u llm/inlg.py train --profile gemma_text --backend unsloth --offline 1 --model $KM_GEMMA7B --dataset vi --seed $s --out_dir outputs/llm/vi_none_text/seed_$s --tuple_order gold || exit 1; done"
+    }
+   ]
+  },
+  "ct_rest": {
+   "what": "code-versus-text ablation: Gemma-7B + LoRA on the gold rest train set with a plain-text prompt and target, 5 seeds one after another (the code arm took 12 min per seed)",
+   "steps": [
+    {
+     "image": "unsloth",
+     "command": "for s in 42 123 2024 7 99; do python -u llm/inlg.py train --profile gemma_text --backend unsloth --offline 1 --model $KM_GEMMA7B --dataset rest --seed $s --out_dir outputs/llm/rest_none_text/seed_$s --tuple_order gold || exit 1; done"
+    }
+   ]
+  },
+  "ct_laptop": {
+   "what": "code-versus-text ablation: Gemma-7B + LoRA on the gold laptop train set with a plain-text prompt and target, 5 seeds one after another (the code arm took 20 min per seed)",
+   "steps": [
+    {
+     "image": "unsloth",
+     "command": "for s in 42 123 2024 7 99; do python -u llm/inlg.py train --profile gemma_text --backend unsloth --offline 1 --model $KM_GEMMA7B --dataset laptop --seed $s --out_dir outputs/llm/laptop_none_text/seed_$s --tuple_order gold || exit 1; done"
     }
    ]
   }

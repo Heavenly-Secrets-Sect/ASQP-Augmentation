@@ -2,7 +2,8 @@
 study (arms(): baseline, proposed = gold + MvP-teacher vote + ADA joint, Copy, EDA, Concat, ADA, GenDA, RC).
 The model is a profile (--profile, env ASQP_PROFILE): gemma (default, everything below) or qwen
 (Qwen/Qwen2.5-14B-Instruct as in the authors' LLM_QWen.ipynb: "json_format" prompt, one JSON list per review with
-ASCII escapes, "null" for implicit spans, effective batch 8; LoRA, lr, epochs, NEFTune and beam 5 as for gemma).
+ASCII escapes, "null" for implicit spans, effective batch 8; LoRA, lr, epochs, NEFTune and beam 5 as for gemma) or gemma_text
+(the gemma recipe with a plain-text prompt and target, experiments/PREREG_code_vs_text_2026-12-25.md).
 
     python llm/inlg.py preflight --model google/gemma-7b --cache_dir /path/to/models      # checks only
     python llm/inlg.py train --dataset vi --seed 42 --out_dir outputs/llm/vi_none/seed_42
@@ -114,11 +115,34 @@ AT: aspect term AC: aspect category SP: sentiment polarity OT: opinion term
 + Input review: "{review}".
 + Output:<|im_end|>
 '''
+# Control of experiments/PREREG_code_vs_text_2026-12-25.md: PROMPT_GEMMA said in plain words. Same information in the same order (the review twice, the domain, the four
+# steps, the implicit elements, the labels of the sentiment, the form of one output line); no code in the prompt or in the target.
+PROMPT_GEMMA_TEXT = '''<start_of_turn>user
+Extract the list of sentiment quadruplets from the input review for the {domain} domain.
+
+Input review: "{review}"
+
+For each important phrase of the input review:
+- classify the category of the phrase;
+- extract the aspect for the category, mentioned in the review or an implicit aspect;
+- classify the sentiment for the aspect and the category: positive, negative, or neutral;
+- extract the opinion for the sentiment, mentioned in the review or an implicit opinion;
+- add the category, the aspect, the sentiment and the opinion to the list as one quadruplet.
+
+Input review: "{review}"
+Write each quadruplet of the list on one line, in this form:
+category: ... | aspect: ... | sentiment: ... | opinion: ...<end_of_turn>
+<start_of_turn>model
+'''
 PROFILES = {
     # INLG 2025 (LLM_Gemma.ipynb): the default; every setting as before the profiles were added
     "gemma": {"model": "google/gemma-7b", "prompt": PROMPT_GEMMA, "end": "<end_of_turn>",
               "chat_tokens": ("<start_of_turn>", "<end_of_turn>"), "target": "code", "null": "NULL",
               "json_ascii": False, "batch": 16, "micro_tokens": 4096, "min_gpu_gb": 40},
+    # the same recipe with a plain-text prompt and target (code-versus-text ablation); every other value equals "gemma"
+    "gemma_text": {"model": "google/gemma-7b", "prompt": PROMPT_GEMMA_TEXT, "end": "<end_of_turn>",
+                   "chat_tokens": ("<start_of_turn>", "<end_of_turn>"), "target": "text", "null": "NULL",
+                   "json_ascii": False, "batch": 16, "micro_tokens": 4096, "min_gpu_gb": 40},
     # LLM_QWen.ipynb (not in the paper): Qwen2.5-14B-Instruct, one JSON list per review, json.dumps with its default
     # ASCII escapes (as the notebook prints), "null" for implicit spans, effective batch 2 x grad accum 4 = 8
     "qwen": {"model": "Qwen/Qwen2.5-14B-Instruct", "prompt": PROMPT_QWEN, "end": "<|im_end|>",
@@ -134,6 +158,7 @@ EL_ORDERS = [("category", "aspect", "opinion", "sentiment"), ("aspect", "opinion
              ("opinion", "aspect", "sentiment", "category"), ("sentiment", "category", "aspect", "opinion"),
              ("aspect", "category", "sentiment", "opinion")]
 LINE_RE = re.compile(r"quadruplet_list\.append\((\{.*\})\)\s*$")
+TEXT_RE = re.compile(r"category: (.*?) \| aspect: (.*?) \| sentiment: (.*?) \| opinion: ?(.*)$")  # empty opinion = implicit, as in the code form
 POLARITIES = ("positive", "negative", "neutral")
 
 
@@ -177,6 +202,8 @@ class Labels:
             objs = [{k: o[k] for k in order} for o in objs]
         if PROFILE["target"] == "json":
             return json.dumps(objs, ensure_ascii=PROFILE["json_ascii"])
+        if PROFILE["target"] == "text":
+            return "\n".join(" | ".join(f"{k}: {v}" for k, v in o.items()) for o in objs)
         return "\n".join("quadruplet_list.append(" + json.dumps(o, ensure_ascii=False) + ")" for o in objs)
 
     def _objects(self, generation):
@@ -201,6 +228,10 @@ class Labels:
         for line in generation.split("\n"):
             line = line.strip()
             if not line:
+                continue
+            if PROFILE["target"] == "text":
+                m = TEXT_RE.search(line)
+                items.append(dict(zip(("category", "aspect", "sentiment", "opinion"), m.groups())) if m else None)
                 continue
             m = LINE_RE.search(line)
             obj = None
@@ -771,6 +802,7 @@ def cmd_preflight(a):
 def add_model_args(p):
     p.add_argument("--profile", choices=sorted(PROFILES), default=os.environ.get("ASQP_PROFILE", "gemma"),
                    help="model profile: prompt, target format and defaults (gemma = INLG Gemma-7B, the default; "
+                        "gemma_text = the same with a plain-text prompt and target; "
                         "qwen = Qwen2.5-14B-Instruct as in LLM_QWen.ipynb); env ASQP_PROFILE")
     p.add_argument("--json_ascii", type=int, default=-1,
                    help="json target only: 1 = ASCII escapes (notebook), 0 = characters as they are; -1 = profile")

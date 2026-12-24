@@ -1,7 +1,9 @@
-"""LLM labelling jobs of Study 1 (arms q32v and ft) on Modal, one GPU per job. Jobs: experiments/modal_llm.json.
+"""LLM jobs on Modal, one GPU per job: the labelling left in Study 1 (arms q32v and ft) and the code-versus-text ablation (ct_*). Jobs: experiments/modal_llm.json.
 
     export ASQP_COMMIT=<sha>                                              # the code and data that run: a commit, never the working tree
     python3 -m modal run scripts/modal_llm.py::download                   # once: Qwen2.5-32B / 7B-Instruct -> volume asqp-models (CPU only)
+    read -s HF_TOKEN; export HF_TOKEN                                     # only for Gemma (gated): a token of an account that accepted its licence, kept out of files and history
+    python3 -m modal run scripts/modal_llm.py::download --names gemma7b
     python3 -m modal run --detach scripts/modal_llm.py::launch --tag vm_pilot --jobs pilot --max-usd 5
     python3 scripts/compare_views.py ...                                  # is vLLM equivalent to the HF shards? (command in modal_llm.json)
     python3 -m modal run --detach scripts/modal_llm.py::launch --tag vm --jobs q32v_vi,ft_rest --max-usd 25
@@ -27,7 +29,8 @@ COMMIT = os.environ.get("ASQP_COMMIT", "")
 GPU = "RTX-PRO-6000"  # 96 GB: Qwen2.5-32B in bf16 leaves ~20 GB for the KV cache (80 GB cards: ~7 GB), and it is the GPU of the HF shards
 USD_PER_S = 0.0011    # GPU 0.000942 + 4 cores + 32 GiB, price list of 2026-12-24
 MODELS = {"qwen32b": ("Qwen/Qwen2.5-32B-Instruct", "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd"),
-          "qwen7b": ("Qwen/Qwen2.5-7B-Instruct", "a09a35458c702b33eeacc393d103063234e8bc28")}
+          "qwen7b": ("Qwen/Qwen2.5-7B-Instruct", "a09a35458c702b33eeacc393d103063234e8bc28"),
+          "gemma7b": ("google/gemma-7b", "ff6768d9368919a1f025a54f9f5aa0ee591730bb")}
 NEEDED = ["src", "llm/inlg.py", "llm/ft_views.py", "llm/locks", "experiments/modal_llm.json", "data"]  # data/aug: only the three pools, see _tree
 
 app = modal.App("asqp-llm-label")
@@ -54,7 +57,7 @@ def _tree():
 
 
 ENV = {"PYTHONUNBUFFERED": "1", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "ASQP_OFFLINE": "1", "VLLM_NO_USAGE_STATS": "1", "UNSLOTH_DISABLE_STATISTICS": "1",
-       "KM_QWEN32B": "/models/qwen32b", "KM_QWEN7B": "/models/qwen7b"}
+       "KM_QWEN32B": "/models/qwen32b", "KM_QWEN7B": "/models/qwen7b", "KM_GEMMA7B": "/models/gemma7b"}
 base = modal.Image.debian_slim(python_version="3.12")
 images = {k: base for k in ("vllm", "unsloth")}
 if modal.is_local():
@@ -63,11 +66,12 @@ if modal.is_local():
         images = {k: im.add_local_dir(_tree(), "/repo_src") for k, im in images.items()}
 
 
-@app.function(image=base.pip_install("huggingface_hub[hf_xet]"), volumes={"/models": models}, timeout=2 * 3600, cpu=4, memory=8192)
+@app.function(image=base.pip_install("huggingface_hub[hf_xet]"), volumes={"/models": models}, timeout=2 * 3600, cpu=4, memory=8192,
+              secrets=[modal.Secret.from_dict({"HF_TOKEN": os.environ.get("HF_TOKEN", "")})])  # empty = anonymous (Qwen)
 def fetch_model(name: str):
     from huggingface_hub import snapshot_download
     repo, rev = MODELS[name]
-    snapshot_download(repo, revision=rev, local_dir=f"/models/{name}", allow_patterns=["*.safetensors", "*.json", "merges.txt"])
+    snapshot_download(repo, revision=rev, local_dir=f"/models/{name}", allow_patterns=["*.safetensors", "*.json", "merges.txt", "tokenizer.model"])
     models.commit()
     return subprocess.run(["du", "-sh", f"/models/{name}"], capture_output=True, text=True).stdout
 
