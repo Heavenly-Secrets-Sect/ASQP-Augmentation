@@ -53,6 +53,7 @@ jobs:
       - name: Label
         env:
           FPT_API_KEY: ${{ secrets.FPT_API_KEY_2 }}
+          FPT_API_KEY_B: ${{ secrets.FPT_API_KEY_1 }}  # second account, used with the agreement of its owner and of FPT (2026-12-27); empty = one key
           MODE: ${{ needs.plan.outputs.mode }}
         run: |
           if [ -z "$FPT_API_KEY" ]; then echo "::error::the secret FPT_API_KEY_2 is not visible to this repository"; exit 1; fi

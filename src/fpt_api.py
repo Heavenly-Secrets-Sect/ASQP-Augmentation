@@ -6,6 +6,8 @@ Safety rules:
   discount, the public page of the model, which must show 100% OFF with an input and an output price of $0.00. The offer ends at 00:00 on 2026-12-29
   (Vietnam), so no call is made after FREE_UNTIL whatever the page says. The run stops when the price is not 0,
   unless FPT_MAX_USD (default 0) allows spending; then the tokens of this ledger times the listed price are held below that cap;
+- a second key may be given in FPT_API_KEY_B (FPT agreed on 2026-12-27 to the use of two accounts for this work): each key has its own rate, and a key
+  that the server refuses (401, 402, 403) is left out while the other one goes on;
 - every call is written to outputs/_fpt_ledger.tsv (time, model, prompt and completion tokens, listed USD);
 - calls are spaced to stay below the request limit of the key, which the server changes without notice (100, then 15 per minute on 2026-12-26): see Rate;
 - answers are streamed, because a request can wait more than a minute in the queue of the server and a proxy would cut a silent connection;
@@ -155,8 +157,9 @@ class Rate:
     is named). A jump that finds no higher limit doubles the wait before the next one (HOLD_MAX at most); one that does resets it. A jump costs one pause.
     """
 
-    def __init__(self, model, top):
-        self.model, self.top, self.turn = model, float(top), threading.Lock()
+    def __init__(self, model, top, number=1):
+        self.name = f"{BASE} {model}" + (f" key {number}" if number > 1 else "")
+        self.number, self.top = number, float(top)
 
     def _update(self, f):
         """f(state) under a lock that holds across processes; the state is written back."""
@@ -168,7 +171,7 @@ class Rate:
                 every = json.loads(fh.read() or "{}")
             except ValueError:
                 every = {}
-            s = every.setdefault(f"{BASE} {self.model}", {"rpm": self.top, "limit": None, "next": 0.0, "changed": time.time(), "hold": HOLD, "before": None})
+            s = every.setdefault(self.name, {"rpm": self.top, "limit": None, "next": 0.0, "changed": time.time(), "hold": HOLD, "before": None})
             out = f(s)
             fh.seek(0)
             fh.truncate()
@@ -183,25 +186,10 @@ class Rate:
         if s["rpm"] > self.top:
             s["rpm"] = self.top
         elif s["rpm"] < self.top and now - s["changed"] >= min(s["hold"], HOLD_MAX):
-            print(f"fpt rate: {s['rpm']:.3g} -> {self.top:.3g} per minute (no refusal for {now - s['changed']:.0f} s)", flush=True)
+            print(f"fpt rate, key {self.number}: {s['rpm']:.3g} -> {self.top:.3g} per minute (no refusal for {now - s['changed']:.0f} s)", flush=True)
             s.update(before=s["rpm"], rpm=self.top, changed=now)
         s["next"] = now + 60 / s["rpm"]
         return 0
-
-    def wait_turn(self, stop):
-        """Blocks until the next call may be sent; False when `stop` is set. Returns the time of sending."""
-        while not self.turn.acquire(timeout=1):
-            if stop.is_set():
-                return False
-        try:
-            while not stop.is_set():
-                d = self._update(self._slot)
-                if not d:
-                    return time.time()
-                time.sleep(min(d, 1))
-            return False
-        finally:
-            self.turn.release()
 
     def refused(self, sent, message):
         """A call sent at `sent` was refused with HTTP 429."""
@@ -223,7 +211,7 @@ class Rate:
             else:
                 new = max(0.8 * s["rpm"], min(3.0, s["rpm"]))
             s["hold"] = min(HOLD_MAX, 2 * s["hold"]) if before and new <= before else HOLD
-            print(f"fpt rate: {s['rpm']:.3g} -> {new:.3g} per minute (refused, limit named: {m[1] if m else 'none'}); next jump in {s['hold'] / 60:.0f} min", flush=True)
+            print(f"fpt rate, key {self.number}: {s['rpm']:.3g} -> {new:.3g} per minute (refused, limit named: {m[1] if m else 'none'}); next jump in {s['hold'] / 60:.0f} min", flush=True)
             s.update(rpm=new, changed=now, before=None)
         self._update(f)
 
@@ -237,7 +225,11 @@ class Client:
         self.key = os.environ.get("FPT_API_KEY", "")
         if not self.key:
             raise SystemExit("FPT_API_KEY is not set")
-        self.model, self.rate, self.workers, self.timeout = model, Rate(model, rpm), workers, timeout
+        self.model, self.workers, self.timeout = model, workers, timeout
+        second = os.environ.get("FPT_API_KEY_B", "")
+        self.keys = [self.key] + ([second] if second and second != self.key else [])
+        self.rates = {i: Rate(model, rpm, i + 1) for i in range(len(self.keys))}  # the keys in use
+        self.turn = threading.Lock()
         self.cap = float(os.environ.get("FPT_MAX_USD", "0"))
         self.lock, self.stop = threading.Lock(), threading.Event()
         self.usd, self.price, self.price_t = spent(model), (0.0, 0.0), 0.0
@@ -249,6 +241,32 @@ class Client:
             print(f"fpt: {e}", flush=True)
             sys.exit(e.code)
         print(f"fpt: {model}, listed price {self.price[0] * 1e6:g} / {self.price[1] * 1e6:g} USD per million tokens, cap {self.cap:g} USD", flush=True)
+
+    def wait_turn(self):
+        """Blocks until one of the keys may send a call; returns (time of sending, number of the key), or (0, 0) when the run stops."""
+        while not self.turn.acquire(timeout=1):
+            if self.stop.is_set():
+                return 0, 0
+        try:
+            while not self.stop.is_set():
+                waits = []
+                for i, rate in list(self.rates.items()):
+                    d = rate._update(rate._slot)
+                    if not d:
+                        return time.time(), i
+                    waits.append(d)
+                time.sleep(min(*waits, 1))
+            return 0, 0
+        finally:
+            self.turn.release()
+
+    def drop_key(self, i, err):
+        """Leaves key i out after the server refused it; False when no other key is left."""
+        with self.lock:
+            if i in self.rates and len(self.rates) > 1:
+                del self.rates[i]
+                print(f"fpt: key {i + 1} is not accepted any more ({err}); going on with the other key", flush=True)
+            return i not in self.rates
 
     def check_price(self):
         if time.time() > self.deadline:
@@ -269,13 +287,17 @@ class Client:
             body["top_p"] = top_p
         err, attempt, limited = "", 0, 0
         while attempt < 8 and limited < LIMIT_TRIES:
-            sent, code, text = self.rate.wait_turn(self.stop), 0, ""
+            (sent, i), code, text = self.wait_turn(), 0, ""
             if not sent:
                 raise Stop("stopped")
             try:
-                code, text = http_json("POST", "/chat/completions", self.timeout, json.dumps(body).encode(), {"Authorization": f"Bearer {self.key}"})
+                code, text = http_json("POST", "/chat/completions", self.timeout, json.dumps(body).encode(), {"Authorization": f"Bearer {self.keys[i]}"})
                 if code != 200:
-                    err = f"HTTP {code}: {text[:200].replace(self.key, '<key>')}"
+                    for k in self.keys:
+                        text = text.replace(k, "<key>")
+                    err = f"HTTP {code}: {text[:200]}"
+                    if code in (401, 402, 403) and self.drop_key(i, err):
+                        continue
                     if code not in RETRY:
                         raise Stop(f"the API refused the request ({err})")
                     raise OSError(err)
@@ -292,7 +314,8 @@ class Client:
                 self.stats["retries"] += 1
                 self.stats["limited"] += code == 429
             if code == 429:  # not a failure of this request
-                self.rate.refused(sent, text)
+                if i in self.rates:
+                    self.rates[i].refused(sent, text)
                 limited += 1
                 continue
             attempt += 1
@@ -344,7 +367,7 @@ class Client:
                     done += 1
                     yield name, ans
                     if done % 50 == 0 or done == len(jobs):
-                        print(f"fpt {label}: {done}/{len(jobs)} calls, {time.time() - t0:.0f}s, {self.stats['retries']} retries ({self.stats['limited']} for the limit), {self.stats['cut_at_cap']} cut, {self.rate.now():.3g} per minute", flush=True)
+                        print(f"fpt {label}: {done}/{len(jobs)} calls, {time.time() - t0:.0f}s, {self.stats['retries']} retries ({self.stats['limited']} for the limit), {self.stats['cut_at_cap']} cut, {sum(r.now() for r in list(self.rates.values())):.3g} per minute", flush=True)
                 if stopped is None:
                     try:
                         self.check_price()

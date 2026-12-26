@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL, CAP = "Qwen4-35B-A3B", "2048"
 POOL = {"vi": ("data/aug/st_pool_train.jsonl", 45), "rest": ("data/aug/acos_rest_pool_train.jsonl", 33),
         "laptop": ("data/aug/acos_laptop_pool_train.jsonl", 57)}  # requests in flight at most
-MAX_RPM = 90  # of all datasets together; src/fpt_api.py (Rate) goes below it when the server lowers the limit of the key and back up when it can
+MAX_RPM = 90  # per key, of all datasets together; src/fpt_api.py (Rate) goes below it when the server lowers the limit of the key and back up when it can
 TIME_UP, TRANSIENT = 4, 5  # exit codes of src/fpt_api.py
 
 
