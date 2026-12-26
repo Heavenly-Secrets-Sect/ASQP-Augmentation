@@ -289,7 +289,7 @@ def main():
             return cache[key]
         resp = openai_chat(a.llm_model, p, a.llm_temperature)
         return {"key": key, "call": i, "model": a.llm_model, "resolved_model": resp.get("model"), "prompt": p,
-                "output": resp["choices"][0]["message"]["content"], "usage": resp.get("usage", {}),
+                "output": resp["choices"][0]["message"]["content"], "finish": resp["choices"][0].get("finish_reason"), "usage": resp.get("usage", {}),
                 "time": time.strftime("%Y-%m-%d %H:%M:%S")}
 
     out, st, nxt = [], collections.Counter(), 0

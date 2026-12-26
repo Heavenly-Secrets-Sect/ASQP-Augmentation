@@ -54,3 +54,18 @@ The result is reported in every case. No generator, dataset or seed is added aft
 
 ## Commands
     python3 scripts/fpt_label.py full --task rewrite --out outputs/qr_fpt --minutes 165        # .github/workflows/fpt-rewrite.yml, no GPU
+
+## Amendment of 2026-12-27: a third generator, GPT-6 Luna
+Written before the pool of either new generator exists and before any teacher or student is trained. Approved by the author on 2026-12-27. What is not named here stays as above.
+
+- Why: OpenAI switches GPT-4.1-mini off on 2027-01-14 and names GPT-6 Luna as its replacement (its deprecation page, read on 2026-12-27). After that day the generator of
+  the main study cannot be called any more, so the method should be shown with the model that takes its place.
+- Generator: `gpt-6-luna` through the OpenAI API, `reasoning_effort` none, temperature 1.0, answers up to 2,048 tokens. OpenAI offers no dated snapshot, so the model can change;
+  the days of the calls are reported. Script `scripts/luna_rewrite.sh`: the same prompts, seed, filters and stopping rule, with the two additions named above.
+- Checked before this text: ten calls per dataset with training reviews (format, no reasoning tokens). No score was computed.
+- Arm: `outputs/gr_<d>/seed_<s>`, 5 seeds per dataset. The new teachers are trained once and label the pools of both generators, so a difference between the two new pools does not
+  come from the teachers.
+- Primary family, replacing the one above: each new pool minus the unaugmented model, 2 generators x 3 datasets = 6 comparisons with Holm.
+- Secondary, without correction: each new pool minus the GPT-4.1-mini pool, and on ACOS minus the tuned unaugmented model of study E1.
+- The test scores of both new arms are read together, once, when all 30 runs are in and the audit is clean. If one pool cannot be finished, this is reported and the family stays at 6.
+- The wording rules above hold for each generator on its own.

@@ -210,7 +210,10 @@ def load_env(path):
 # month's spend of the current key is summed and the process stops once it reaches OPENAI_MAX_USD (default 10).
 # Calls already in flight in other threads/processes can add a few cents above the cap. Prices: USD per 1M tokens
 # (input, cached input, output) from the OpenAI pricing page; a model missing here is refused.
-PRICES = {"gpt-4.1-mini": (0.40, 0.10, 1.60), "gpt-4.1-mini-2025-04-14": (0.40, 0.10, 1.60)}
+PRICES = {"gpt-4.1-mini": (0.40, 0.10, 1.60), "gpt-4.1-mini-2025-04-14": (0.40, 0.10, 1.60),
+          "gpt-6-luna": (0.10, 0.01, 0.50)}  # read on 2026-12-27
+# Reasoning off (its default is medium) and a cap on the answer; an answer with reasoning tokens stops the run.
+EXTRA = {"gpt-6-luna": {"reasoning_effort": "none", "max_completion_tokens": 2048}}
 LEDGER = ROOT / "outputs/_openai_ledger.tsv"
 STOP_CODES = ("insufficient_quota", "credit_balance_exhausted", "organization_spend_limit_exceeded",
               "project_spend_limit_exceeded")
@@ -255,7 +258,7 @@ def openai_chat(model, prompt, temperature):
         raise SystemExit(f"OpenAI spend this month for this key ${spent:.2f} >= cap OPENAI_MAX_USD=${cap:.2f}: stopped "
                          f"(cached calls are kept; raise the cap in .env to continue)")
     # store=False: the completion is not kept for OpenAI's distillation/evals products (the default, stated explicitly)
-    body = json.dumps({"model": model, "temperature": temperature, "store": False,
+    body = json.dumps({"model": model, "temperature": temperature, "store": False, **EXTRA.get(model, {}),
                        "messages": [{"role": "user", "content": prompt}]}).encode()
     req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=body,
                                  headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}",
@@ -286,6 +289,8 @@ def openai_chat(model, prompt, temperature):
     with open(LEDGER, "a", encoding="utf-8") as f:
         f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}\t{time.strftime('%Y-%m')}\t{key_fingerprint()}\t{model}\t"
                 f"{u.get('prompt_tokens', 0)}\t{u.get('completion_tokens', 0)}\t{usd:.6f}\n")
+    if model in EXTRA and (u.get("completion_tokens_details") or {}).get("reasoning_tokens"):
+        raise SystemExit(f"{model} used reasoning tokens although reasoning is off: stopped")
     return resp
 
 
