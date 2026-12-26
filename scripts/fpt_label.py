@@ -17,8 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL, CAP = "Qwen4-35B-A3B", "2048"
-POOL = {"vi": ("data/aug/st_pool_train.jsonl", 30), "rest": ("data/aug/acos_rest_pool_train.jsonl", 22),
-        "laptop": ("data/aug/acos_laptop_pool_train.jsonl", 38)}  # requests per minute; 90 in all, the limit of the key is 100
+POOL = {"vi": ("data/aug/st_pool_train.jsonl", 5), "rest": ("data/aug/acos_rest_pool_train.jsonl", 3),
+        "laptop": ("data/aug/acos_laptop_pool_train.jsonl", 6)}  # requests per minute; 14 in all: the server allows 15 (since about 15:50 on 2026-12-26, 100 before)
 TIME_UP, TRANSIENT = 4, 5  # exit codes of src/fpt_api.py
 
 

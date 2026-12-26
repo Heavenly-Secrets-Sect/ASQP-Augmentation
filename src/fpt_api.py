@@ -5,7 +5,7 @@ Safety rules:
 - the price of the model is read from the public model list before the first call and every PRICE_EVERY seconds. The run stops when the price is not 0,
   unless FPT_MAX_USD (default 0) allows spending; then the tokens of this ledger times the listed price are held below that cap;
 - every call is written to outputs/_fpt_ledger.tsv (time, model, prompt and completion tokens, listed USD);
-- calls are spaced to stay below the request limit (--rpm);
+- calls are spaced to stay below the request limit (--rpm); after a refusal for the limit (HTTP 429) no call is sent for LIMIT_PAUSE seconds;
 - answers are streamed, because a request can wait more than a minute in the queue of the server and a proxy would cut a silent connection;
 - seed and top_k are not sent: the server ignored both when tested on 2026-12-26 (top_k 1 gave different answers), so the runs are not reproducible call by call;
 - an answer with reasoning tokens stops the run: thinking must be off, as for every other labeller of the study.
@@ -28,6 +28,7 @@ from aug.quadra import load_env  # noqa: E402
 BASE = "https://mkp-api.fptcloud.com/v1"
 LEDGER = ROOT / "outputs/_fpt_ledger.tsv"
 PRICE_EVERY = 120
+LIMIT_PAUSE, LIMIT_TRIES = 60, 60  # the server asks for 60 s after a 429; a request gives up after this many of them
 RETRY = (408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524)
 HEAD = {"Content-Type": "application/json", "User-Agent": "python-client"}
 CONNECT_S = 5  # some connections to the host are dropped without an answer; the default would wait 75 s for each of them
@@ -135,7 +136,7 @@ class Client:
         self.lock, self.next_t, self.stop = threading.Lock(), 0.0, threading.Event()
         self.usd, self.price, self.price_t = spent(model), (0.0, 0.0), 0.0
         self.deadline = float(os.environ.get("FPT_DEADLINE", "inf"))  # unix time after which no new request is sent
-        self.stats = {"calls": 0, "retries": 0, "prompt_tokens": 0, "completion_tokens": 0, "cut_at_cap": 0, "served_as": []}
+        self.stats = {"calls": 0, "retries": 0, "limited": 0, "prompt_tokens": 0, "completion_tokens": 0, "cut_at_cap": 0, "served_as": []}
         try:
             self.check_price()
         except Stop as e:
@@ -152,12 +153,15 @@ class Client:
             raise Stop(f"{self.model} is no longer free (USD per token {self.price}) and FPT_MAX_USD={self.cap:g} is reached: stopped")
 
     def _wait_turn(self):
-        with self.lock:
-            t = max(self.next_t, time.time())
-            self.next_t = t + self.gap
-        while (d := t - time.time()) > 0:
+        while True:
             if self.stop.is_set():
                 raise Stop("stopped")
+            with self.lock:
+                now = time.time()
+                if now >= self.next_t:
+                    self.next_t = now + self.gap
+                    return
+                d = self.next_t - now
             time.sleep(min(d, 1))
 
     def chat(self, prompt, temperature, max_tokens, n=1, top_p=None):
@@ -167,9 +171,10 @@ class Client:
                 "chat_template_kwargs": {"enable_thinking": False}}
         if top_p is not None:
             body["top_p"] = top_p
-        err = ""
-        for attempt in range(8):
+        err, attempt, limited = "", 0, 0
+        while attempt < 8 and limited < LIMIT_TRIES:
             self._wait_turn()
+            code = 0
             try:
                 code, text = http_json("POST", "/chat/completions", self.timeout, json.dumps(body).encode(), {"Authorization": f"Bearer {self.key}"})
                 if code != 200:
@@ -184,15 +189,22 @@ class Client:
                 break
             except (OSError, ValueError, KeyError) as e:  # timeouts and dropped connections are OSErrors
                 err = f"{type(e).__name__}: {e}"
-                print(f"fpt: retry {attempt + 1} after {err[:160]}", flush=True)
+                print(f"fpt: retry {attempt + limited + 1} after {err[:160]}", flush=True)
             with self.lock:
                 self.stats["retries"] += 1
-            for _ in range(min(120, 4 * 2 ** attempt)):
+                if code == 429:  # the limit is shared: every thread waits, and the request does not count as failed
+                    self.stats["limited"] += 1
+                    self.next_t = max(self.next_t, time.time() + LIMIT_PAUSE)
+            if code == 429:
+                limited += 1
+                continue
+            attempt += 1
+            for _ in range(min(120, 4 * 2 ** (attempt - 1))):
                 if self.stop.is_set():
                     raise Stop("stopped")
                 time.sleep(1)
         else:
-            raise Stop(f"a request failed 8 times (last: {err})", TRANSIENT)
+            raise Stop(f"a request failed {attempt + limited} times (last: {err})", TRANSIENT)
         u = d.get("usage") or {}
         pin, pout = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
         usd = pin * self.price[0] + pout * self.price[1]
