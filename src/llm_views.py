@@ -154,7 +154,7 @@ def main():
     ap.add_argument("--hf_max_new", type=int, default=1024, help="length cap of one answer, both backends (700 until 2026-12-24, which cut about a third of the Vi answers of Qwen2.5-32B)")
     ap.add_argument("--backend", choices=["hf", "vllm", "fpt"], default="hf")
     ap.add_argument("--fpt_model", default="", help="fpt: model id on the FPT AI Marketplace (src/fpt_api.py; thinking off, free models only unless FPT_MAX_USD is set)")
-    ap.add_argument("--rpm", type=int, default=90, help="fpt: requests per minute")
+    ap.add_argument("--rpm", type=int, default=90, help="fpt: highest number of requests per minute; lowered and raised with the limit of the server")
     ap.add_argument("--workers", type=int, default=16, help="fpt: requests in flight")
     ap.add_argument("--gpu_util", type=float, default=0.92, help="vllm: share of the GPU memory it may take")
     ap.add_argument("--vllm_block", type=int, default=256, help="vllm: prompts per generate() call; the cache is written after each")

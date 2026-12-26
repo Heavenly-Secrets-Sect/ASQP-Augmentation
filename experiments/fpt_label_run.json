@@ -1,1 +1,1 @@
-{"mode": "full", "legs": 14, "note": "continues run 51916104403 from its cache (q4 complete, 2,028 of 24,265 calls of q4v): the server lowered the limit of the key from 100 to 15 requests per minute at about 15:50 on 2026-12-26, so 14 per minute, about 27 hours; legs of 165 minutes, one after the other"}
+{"mode": "full", "legs": 14, "note": "continues run 51930123760 from its cache; one request rate for the three datasets that follows the limit of the server (src/fpt_api.py, Rate), at most 90 per minute; legs of 165 minutes, one after the other"}

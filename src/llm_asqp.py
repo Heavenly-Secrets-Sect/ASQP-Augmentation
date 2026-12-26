@@ -133,7 +133,7 @@ def main():
     ap.add_argument("--estimate", action="store_true")
     ap.add_argument("--backend", choices=["openai", "hf", "fpt"], default="openai")
     ap.add_argument("--fpt_model", help="fpt backend: model id on the FPT AI Marketplace (src/fpt_api.py; thinking off, temperature 0, free models only unless FPT_MAX_USD is set)")
-    ap.add_argument("--rpm", type=int, default=90, help="fpt backend: requests per minute")
+    ap.add_argument("--rpm", type=int, default=90, help="fpt backend: highest number of requests per minute; lowered and raised with the limit of the server")
     ap.add_argument("--hf_model", help="hf backend: local folder or hub id of a chat model (greedy decoding, bf16)")
     ap.add_argument("--hf_batch", type=int, default=16, help="hf backend: prompts per generate() call")
     ap.add_argument("--hf_max_new", type=int, default=1024)

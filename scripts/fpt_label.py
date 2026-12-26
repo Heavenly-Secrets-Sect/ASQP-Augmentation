@@ -4,7 +4,7 @@ experiments/PREREG_study1_amendment_2026-12-26.md. Run by .github/workflows/fpt-
     python3 scripts/fpt_label.py smoke --out outputs/ls_fpt_smoke          a few calls per dataset
     python3 scripts/fpt_label.py full  --out outputs/ls_fpt --minutes 165  the pools; stops after --minutes, the same command continues from the cache
 
-The datasets run side by side and share the request limit in proportion to their pools.
+The datasets run side by side and share one request rate.
 Exit 0: complete (prints DONE) or time is up. Exit 1: something needs a look.
 """
 import argparse
@@ -17,14 +17,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL, CAP = "Qwen4-35B-A3B", "2048"
-POOL = {"vi": ("data/aug/st_pool_train.jsonl", 5), "rest": ("data/aug/acos_rest_pool_train.jsonl", 3),
-        "laptop": ("data/aug/acos_laptop_pool_train.jsonl", 6)}  # requests per minute; 14 in all: the server allows 15 (since about 15:50 on 2026-12-26, 100 before)
+POOL = {"vi": ("data/aug/st_pool_train.jsonl", 45), "rest": ("data/aug/acos_rest_pool_train.jsonl", 33),
+        "laptop": ("data/aug/acos_laptop_pool_train.jsonl", 57)}  # requests in flight at most
+MAX_RPM = 90  # of all datasets together; src/fpt_api.py (Rate) goes below it when the server lowers the limit of the key and back up when it can
 TIME_UP, TRANSIENT = 4, 5  # exit codes of src/fpt_api.py
 
 
 def commands(d, out, smoke):
-    pool, rpm = POOL[d]
-    api = ["--backend", "fpt", "--fpt_model", MODEL, "--rpm", str(rpm), "--workers", str(int(rpm * 1.5)), "--shots", "10", "--shot_seed", "42",
+    pool, workers = POOL[d]
+    api = ["--backend", "fpt", "--fpt_model", MODEL, "--rpm", str(MAX_RPM), "--workers", str(workers), "--shots", "10", "--shot_seed", "42",
            "--per_call", "10", "--hf_max_new", CAP]
     one = [sys.executable, "-u", "src/llm_asqp.py", "label", "--dataset", d, "--in", pool, "--out", f"{out}/{d}_q4.jsonl", *api]
     views = [sys.executable, "-u", "src/llm_views.py", "label", "--dataset", d, "--in", pool, "--out", f"{out}/{d}_q4v.jsonl", *api,
