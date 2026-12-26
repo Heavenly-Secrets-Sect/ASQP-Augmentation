@@ -64,7 +64,7 @@
    "steps": [
     {
      "image": "q35",
-     "command": "[ -f outputs/ft_adapters_q35/vi/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/ft_adapters_q35/vi/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters_q35/vi/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --profile qwen35 --dataset vi --adapter outputs/ft_adapters_q35/vi/seed_42/adapter --model $KM_QWEN35 --merged /models/ft_merged_q35_vi_s42"
+     "command": "[ -f outputs/ft_adapters_q35/vi/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/ft_adapters_q35/vi/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters_q35/vi/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --profile qwen35 --dataset vi --adapter outputs/ft_adapters_q35/vi/seed_42/adapter --model $KM_QWEN35 --merged /models/ft_merged_q35_vi_s42"
     },
     {
      "image": "vllm",
@@ -77,7 +77,7 @@
    "steps": [
     {
      "image": "q35",
-     "command": "[ -f outputs/ft_adapters_q35/rest/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/ft_adapters_q35/rest/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters_q35/rest/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --profile qwen35 --dataset rest --adapter outputs/ft_adapters_q35/rest/seed_42/adapter --model $KM_QWEN35 --merged /models/ft_merged_q35_rest_s42"
+     "command": "[ -f outputs/ft_adapters_q35/rest/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/ft_adapters_q35/rest/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters_q35/rest/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --profile qwen35 --dataset rest --adapter outputs/ft_adapters_q35/rest/seed_42/adapter --model $KM_QWEN35 --merged /models/ft_merged_q35_rest_s42"
     },
     {
      "image": "vllm",
@@ -99,7 +99,7 @@
    "steps": [
     {
      "image": "q35",
-     "command": "[ -f outputs/ft_adapters_q35/laptop/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/ft_adapters_q35/laptop/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters_q35/laptop/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --profile qwen35 --dataset laptop --adapter outputs/ft_adapters_q35/laptop/seed_42/adapter --model $KM_QWEN35 --merged /models/ft_merged_q35_laptop_s42"
+     "command": "[ -f outputs/ft_adapters_q35/laptop/seed_42/adapter/adapter_config.json ] || python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/ft_adapters_q35/laptop/seed_42 --element_orders 5 --keep_adapter; [ -f outputs/ft_adapters_q35/laptop/seed_42/adapter/adapter_config.json ] && python -u llm/ft_views.py merge --profile qwen35 --dataset laptop --adapter outputs/ft_adapters_q35/laptop/seed_42/adapter --model $KM_QWEN35 --merged /models/ft_merged_q35_laptop_s42"
     },
     {
      "image": "vllm",
@@ -139,7 +139,7 @@
    "steps": [
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 1 --out_dir outputs/q35_smoke/vi/seed_1 --tuple_order text --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl --epochs 1 --max_steps 40 --log_every 5 --limit_test 8 --keep_adapter && python -u llm/ft_views.py merge --profile qwen35 --dataset vi --adapter outputs/q35_smoke/vi/seed_1/adapter --model $KM_QWEN35 --merged /models/ft_merged_q35_smoke"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 1 --out_dir outputs/q35_smoke/vi/seed_1 --tuple_order text --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl --epochs 1 --max_steps 40 --log_every 5 --limit_test 8 --keep_adapter && python -u llm/ft_views.py merge --profile qwen35 --dataset vi --adapter outputs/q35_smoke/vi/seed_1/adapter --model $KM_QWEN35 --merged /models/ft_merged_q35_smoke"
     },
     {
      "image": "vllm",
@@ -152,39 +152,39 @@
    "steps": [
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_none/seed_42 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_none/seed_42 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_prop/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_prop/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_copy/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_copy/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_none/seed_42 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_none/seed_42 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_prop/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_prop/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_copy/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_copy/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_none/seed_42 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_none/seed_42 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_prop/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_prop/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_copy/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_copy/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
     }
    ]
   },
@@ -193,39 +193,39 @@
    "steps": [
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_none/seed_123 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_none/seed_123 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_prop/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_prop/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_copy/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_copy/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_none/seed_123 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_none/seed_123 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_prop/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_prop/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_copy/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_copy/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_none/seed_123 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_none/seed_123 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_prop/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_prop/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_copy/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_copy/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
     }
    ]
   },
@@ -234,39 +234,39 @@
    "steps": [
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_none/seed_2024 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_none/seed_2024 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_prop/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_prop/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_copy/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_copy/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_none/seed_2024 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_none/seed_2024 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_prop/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_prop/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_copy/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_copy/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_none/seed_2024 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_none/seed_2024 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_prop/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_prop/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_copy/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_copy/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
     }
    ]
   },
@@ -275,39 +275,39 @@
    "steps": [
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_none/seed_7 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_none/seed_7 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_prop/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_prop/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_copy/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_copy/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_none/seed_7 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_none/seed_7 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_prop/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_prop/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_copy/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_copy/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_none/seed_7 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_none/seed_7 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_prop/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_prop/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_copy/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_copy/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
     }
    ]
   },
@@ -316,39 +316,39 @@
    "steps": [
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_none/seed_99 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_none/seed_99 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_prop/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_prop/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_copy/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_copy/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cp_rest_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_none/seed_99 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_none/seed_99 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_prop/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_prop/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_copy/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_copy/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cp_laptop_copy.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_none/seed_99 --tuple_order text --epochs 5"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_none/seed_99 --tuple_order text --epochs 5"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_prop/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_prop/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
     },
     {
      "image": "q35",
-     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_copy/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_copy/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cp_vi_copy.jsonl"
     }
    ]
   }

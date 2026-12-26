@@ -365,11 +365,11 @@ def add_lora(model, a):
     if a.backend == "unsloth":
         from unsloth import FastLanguageModel
         return FastLanguageModel.get_peft_model(
-            model, r=a.rank, lora_alpha=a.rank * 2, lora_dropout=a.lora_dropout, bias="none", use_rslora=True,
+            model, r=a.rank, lora_alpha=a.lora_alpha or a.rank * 2, lora_dropout=a.lora_dropout, bias="none", use_rslora=True,
             target_modules=list(PROFILE.get("lora", LORA_LINEAR)),
             use_gradient_checkpointing="unsloth" if a.grad_ckpt else False, random_state=a.seed)
     from peft import LoraConfig, TaskType, get_peft_model
-    cfg = LoraConfig(task_type=TaskType.CAUSAL_LM, r=a.rank, lora_alpha=a.rank * 2, lora_dropout=a.lora_dropout,
+    cfg = LoraConfig(task_type=TaskType.CAUSAL_LM, r=a.rank, lora_alpha=a.lora_alpha or a.rank * 2, lora_dropout=a.lora_dropout,
                      bias="none", target_modules=list(PROFILE["lora"]) if "lora" in PROFILE else "all-linear", use_rslora=True)
     if a.grad_ckpt:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
@@ -879,6 +879,7 @@ def main():
     p.add_argument("--micro_tokens", type=int, default=0,
                    help="max padded tokens per forward pass; 0 = profile (A100 80GB: gemma 4096, qwen 2048)")
     p.add_argument("--rank", type=int, default=8)
+    p.add_argument("--lora_alpha", type=int, default=0, help="0 = twice the rank (default); the scale is alpha / sqrt(rank)")
     p.add_argument("--lora_dropout", type=float, default=0.1)
     p.add_argument("--neftune", type=float, default=5.0)
     p.add_argument("--weight_decay", type=float, default=0.01)

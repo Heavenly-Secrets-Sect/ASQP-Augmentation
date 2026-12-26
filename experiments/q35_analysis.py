@@ -53,7 +53,7 @@ for d in TEST:
                 missing.append(p)
                 continue
             ok = (len(rows) == len(gold) and {r["id"] for r in rows} == set(gold) and all({tuple(q) for q in r["gold"]} == gold[r["id"]] for r in rows)
-                  and a.get("backend") == "unsloth" and a.get("tuple_order") == "text" and a.get("profile") == "qwen35" and a.get("seed") == s and a.get("test_beams") == 1 and not a.get("max_steps") and not a.get("limit_test") and list(a.get("aug_path") or []) == WANT_AUG[arm](d) and a.get("epochs") == WANT_EPOCHS[arm])
+                  and a.get("backend") == "unsloth" and a.get("tuple_order") == "text" and a.get("profile") == "qwen35" and a.get("seed") == s and a.get("test_beams") == 1 and a.get("rank") == 32 and a.get("lora_alpha") == 16 and not a.get("max_steps") and not a.get("limit_test") and list(a.get("aug_path") or []) == WANT_AUG[arm](d) and a.get("epochs") == WANT_EPOCHS[arm])
             if not ok:
                 bad.append(f"bad {p}")
             gpus[cfg.get("gpu", "?")] = gpus.get(cfg.get("gpu", "?"), 0) + 1
