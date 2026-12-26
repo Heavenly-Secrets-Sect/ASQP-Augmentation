@@ -131,7 +131,9 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--max_calls", type=int, default=0)
     ap.add_argument("--estimate", action="store_true")
-    ap.add_argument("--backend", choices=["openai", "hf"], default="openai")
+    ap.add_argument("--backend", choices=["openai", "hf", "fpt"], default="openai")
+    ap.add_argument("--fpt_model", help="fpt backend: model id on the FPT AI Marketplace (src/fpt_api.py; thinking off, temperature 0, free models only unless FPT_MAX_USD is set)")
+    ap.add_argument("--rpm", type=int, default=90, help="fpt backend: requests per minute")
     ap.add_argument("--hf_model", help="hf backend: local folder or hub id of a chat model (greedy decoding, bf16)")
     ap.add_argument("--hf_batch", type=int, default=16, help="hf backend: prompts per generate() call")
     ap.add_argument("--hf_max_new", type=int, default=1024)
@@ -168,6 +170,21 @@ def main():
     if a.backend == "hf":
         MODEL = a.hf_model
         hf_out = hf_generate(MODEL, [prompt(c) for c in chunks], a.hf_batch, a.hf_max_new, cache, MODEL)
+
+    if a.backend == "fpt":  # every answer is cached as it arrives, so a stopped run continues
+        import fpt_api
+        MODEL = f"fpt/{a.fpt_model}"
+        todo = [(p, dict(prompt=p, temperature=0, max_tokens=a.hf_max_new)) for p in dict.fromkeys(prompt(c) for c in chunks)
+                if hashlib.sha256(f"{MODEL}|0|{p}".encode()).hexdigest() not in cache]
+        if todo:
+            client = fpt_api.Client(a.fpt_model, rpm=a.rpm, workers=a.workers)
+            with open(cache_path, "a", encoding="utf-8") as cf:
+                for p, r in client.run(todo, label=a.dataset):
+                    rec = {"key": hashlib.sha256(f"{MODEL}|0|{p}".encode()).hexdigest(), "model": MODEL, "resolved_model": r["model"], "prompt": p,
+                           "output": r["outputs"][0], "finish": r["finish"][0], "usage": r["usage"], "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+                    cache[rec["key"]] = rec
+                    cf.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    cf.flush()
 
     def call(chunk):
         p = prompt(chunk)

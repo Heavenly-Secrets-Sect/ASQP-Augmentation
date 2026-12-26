@@ -152,7 +152,10 @@ def main():
     ap.add_argument("--vote_min", type=int, default=0, help="0 = majority of orders x samples")
     ap.add_argument("--hf_batch", type=int, default=4, help="prompts per generate() call (each gives --samples answers)")
     ap.add_argument("--hf_max_new", type=int, default=1024, help="length cap of one answer, both backends (700 until 2026-12-24, which cut about a third of the Vi answers of Qwen2.5-32B)")
-    ap.add_argument("--backend", choices=["hf", "vllm"], default="hf")
+    ap.add_argument("--backend", choices=["hf", "vllm", "fpt"], default="hf")
+    ap.add_argument("--fpt_model", default="", help="fpt: model id on the FPT AI Marketplace (src/fpt_api.py; thinking off, free models only unless FPT_MAX_USD is set)")
+    ap.add_argument("--rpm", type=int, default=90, help="fpt: requests per minute")
+    ap.add_argument("--workers", type=int, default=16, help="fpt: requests in flight")
     ap.add_argument("--gpu_util", type=float, default=0.92, help="vllm: share of the GPU memory it may take")
     ap.add_argument("--vllm_block", type=int, default=256, help="vllm: prompts per generate() call; the cache is written after each")
     ap.add_argument("--limit", type=int, default=0)
@@ -163,6 +166,10 @@ def main():
     if a.cmd == "merge":
         return merge(a)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)  # before the model is loaded: a missing folder must not cost a model load
+    if a.backend == "fpt":
+        if not a.fpt_model:
+            ap.error("--backend fpt needs --fpt_model")
+        a.hf_model = f"fpt/{a.fpt_model}"  # the name in the cache keys and the report
     if not a.hf_model:
         ap.error("label needs --hf_model")
     cats = inventory(d)
@@ -180,7 +187,7 @@ def main():
     vote_min = a.vote_min or (a.orders * a.samples) // 2 + 1
     cache_path = Path(a.out).with_suffix(".views_cache.jsonl")
     cache = VS.read_cache(cache_path)
-    tag = "" if a.backend == "hf" else f"vllm|{a.hf_max_new}|"  # hf keys unchanged; answers of the two backends or of two caps never mix
+    tag = {"hf": "", "vllm": f"vllm|{a.hf_max_new}|", "fpt": f"fpt|{a.hf_max_new}|"}[a.backend]  # hf keys unchanged; answers of the two backends or of two caps never mix
     key = lambda p: hashlib.sha256(f"{tag}{a.hf_model}|{a.temp}|{a.top_p}|{a.samples}|{a.sample_seed}|{p}".encode()).hexdigest()  # noqa: E731
     need = [p for p in dict.fromkeys(prompts.values()) if key(p) not in cache]
     timing, stats = {}, {}
@@ -206,6 +213,23 @@ def main():
                     cf.flush()
                 timing[f"order{o}_s"] = round(time.time() - t1, 1)
                 timing[f"order{o}_prompts"] = len(part)
+    elif need and a.backend == "fpt":
+        import fpt_api
+        client = fpt_api.Client(a.fpt_model, rpm=a.rpm, workers=a.workers)
+        with open(cache_path, "a", encoding="utf-8") as cf:
+            for o in orders:
+                part = list(dict.fromkeys(p for (ci, oo), p in prompts.items() if oo == o and key(p) not in cache))
+                if not part:
+                    continue
+                t1 = time.time()
+                jobs = [(p, dict(prompt=p, temperature=a.temp, max_tokens=a.hf_max_new, n=a.samples, top_p=a.top_p)) for p in part]
+                for p, r in client.run(jobs, label=f"order {o + 1}/{len(orders)}"):
+                    cache[key(p)] = r["outputs"]
+                    cf.write(json.dumps({"key": key(p), "outputs": r["outputs"], "finish": r["finish"], "usage": r["usage"]}, ensure_ascii=False) + "\n")
+                    cf.flush()
+                timing[f"order{o}_s"] = round(time.time() - t1, 1)
+                timing[f"order{o}_prompts"] = len(part)
+        stats = client.stats
     elif need:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
