@@ -2128,6 +2128,222 @@
           "est_min": 150
         }
       ]
+    },
+    "e1": {
+      "goal": "E1 step 1, asked for by the internal review (experiments/PREREG_e1_tuned_baseline_2026-12-26.md, written before any run): learning rate and epochs of the UNAUGMENTED model tuned on ACOS (inner_train -> inner_dev, official dev = checkpoint selection, no official test). 7 settings per dataset, 5 seeds; lr 1e-4 with 20 epochs exists as pa_<d>_none. Choice = highest mean inner_dev quad F1, experiments/e1_analysis.py select. Tesla T4 only.",
+      "openai_key": "no",
+      "status": "planned",
+      "targets": [
+        {
+          "run": "e1_rest_lr3e-5_ep20",
+          "args": "--lang en --model_name google-t5/t5-base --lr 3e-5 --epochs 20 --patience 5 --train_path data/acos/rest/inner_train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 20
+        },
+        {
+          "run": "e1_rest_lr5e-5_ep20",
+          "args": "--lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 20 --patience 5 --train_path data/acos/rest/inner_train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 20
+        },
+        {
+          "run": "e1_rest_lr2e-4_ep20",
+          "args": "--lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/rest/inner_train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 20
+        },
+        {
+          "run": "e1_rest_lr3e-4_ep20",
+          "args": "--lang en --model_name google-t5/t5-base --lr 3e-4 --epochs 20 --patience 5 --train_path data/acos/rest/inner_train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 20
+        },
+        {
+          "run": "e1_rest_lr5e-5_ep40",
+          "args": "--lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/inner_train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 32
+        },
+        {
+          "run": "e1_rest_lr1e-4_ep40",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --epochs 40 --patience 10 --train_path data/acos/rest/inner_train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 32
+        },
+        {
+          "run": "e1_laptop_lr3e-5_ep20",
+          "args": "--lang en --model_name google-t5/t5-base --lr 3e-5 --epochs 20 --patience 5 --train_path data/acos/laptop/inner_train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 32
+        },
+        {
+          "run": "e1_laptop_lr5e-5_ep20",
+          "args": "--lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 20 --patience 5 --train_path data/acos/laptop/inner_train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 32
+        },
+        {
+          "run": "e1_laptop_lr2e-4_ep20",
+          "args": "--lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/inner_train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 32
+        },
+        {
+          "run": "e1_laptop_lr3e-4_ep20",
+          "args": "--lang en --model_name google-t5/t5-base --lr 3e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/inner_train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 32
+        },
+        {
+          "run": "e1_laptop_lr5e-5_ep40",
+          "args": "--lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/laptop/inner_train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 56
+        },
+        {
+          "run": "e1_laptop_lr1e-4_ep40",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --epochs 40 --patience 10 --train_path data/acos/laptop/inner_train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/inner_dev.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 56
+        }
+      ]
+    },
+    "e1t": {
+      "goal": "E1 step 2: the unaugmented model on the full ACOS training sets with the setting chosen by round e1, 18 seeds; only for a dataset whose choice differs from lr 1e-4 / 20 epochs. PRIMARY: proposed (cv_<d>_v2) minus tuned baseline, two-sided Welch, Holm over the 2 datasets, experiments/e1_analysis.py test. Held until the vars are filled in from outputs/e1_choice.json. Tesla T4 only.",
+      "openai_key": "no",
+      "status": "held: waits for round e1",
+      "vars": {
+        "lr_rest": null,
+        "epochs_rest": null,
+        "patience_rest": null,
+        "lr_laptop": null,
+        "epochs_laptop": null,
+        "patience_laptop": null
+      },
+      "targets": [
+        {
+          "run": "e1_rest_tuned",
+          "args": "--lang en --model_name google-t5/t5-base --lr {lr_rest} --epochs {epochs_rest} --patience {patience_rest} --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99,
+            11,
+            13,
+            17,
+            19,
+            23,
+            29,
+            31,
+            37,
+            41,
+            43,
+            47,
+            53,
+            59
+          ],
+          "est_min": 30
+        },
+        {
+          "run": "e1_laptop_tuned",
+          "args": "--lang en --model_name google-t5/t5-base --lr {lr_laptop} --epochs {epochs_laptop} --patience {patience_laptop} --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99,
+            11,
+            13,
+            17,
+            19,
+            23,
+            29,
+            31,
+            37,
+            41,
+            43,
+            47,
+            53,
+            59
+          ],
+          "est_min": 50
+        }
+      ]
     }
   }
 }
