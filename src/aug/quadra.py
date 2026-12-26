@@ -275,6 +275,7 @@ def openai_chat(model, prompt, temperature):
             if e.code in (429, 500, 502, 503) and attempt < 4:
                 time.sleep(2 ** attempt * 3)
                 continue
+            print(f"OpenAI HTTP {e.code}: {msg[:400]}", flush=True)
             raise
         except (TimeoutError, OSError) as e:  # read timeout, reset connection (socket.timeout is an OSError)
             if attempt < 4:

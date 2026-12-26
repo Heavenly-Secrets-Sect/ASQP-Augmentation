@@ -1,0 +1,9 @@
+{
+ "syn": "data/aug/gr_vi_infill.jsonl",
+ "train_path": "data/restaurant_v1/train.jsonl",
+ "stats": {
+  "source outside train": 1032,
+  "kept": 15377,
+  "overlaps a review outside train": 3591
+ }
+}
