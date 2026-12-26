@@ -1,8 +1,10 @@
-"""Chat backend for the FPT AI Marketplace (OpenAI-compatible API), used by src/llm_asqp.py and src/llm_views.py with --backend fpt.
+"""Chat backend for FPT Token Factory, the former FPT AI Marketplace (OpenAI-compatible API), used by src/llm_asqp.py and src/llm_views.py with --backend fpt.
 
 Safety rules:
 - the key is read from FPT_API_KEY (environment or .env) and is never printed, logged or stored;
-- the price of the model is read from the public model list before the first call and every PRICE_EVERY seconds. The run stops when the price is not 0,
+- the price of the model is read before the first call and every PRICE_EVERY seconds: the public model list, and, because that list gives the price before
+  discount, the public page of the model, which must show 100% OFF with an input and an output price of $0.00. The offer ends at 00:00 on 2026-12-29
+  (Vietnam), so no call is made after FREE_UNTIL whatever the page says. The run stops when the price is not 0,
   unless FPT_MAX_USD (default 0) allows spending; then the tokens of this ledger times the listed price are held below that cap;
 - every call is written to outputs/_fpt_ledger.tsv (time, model, prompt and completion tokens, listed USD);
 - calls are spaced to stay below the request limit of the key, which the server changes without notice (100, then 15 per minute on 2026-12-26): see Rate;
@@ -12,6 +14,7 @@ Safety rules:
 Answers are handed back one by one as they arrive, so the caller can cache each of them and a stopped run continues where it was.
 """
 import fcntl
+import html
 import http.client
 import json
 import os
@@ -20,6 +23,7 @@ import sys
 import threading
 import time
 import urllib.parse
+import urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
@@ -27,7 +31,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from aug.quadra import load_env  # noqa: E402
 
-BASE = "https://mkp-api.fptcloud.com/v1"
+BASE = "https://token-api.fpt.ai/v1"  # until 2026-12-27 00:14: https://mkp-api.fptcloud.com/v1 (the account was moved to the new platform of FPT)
+OFFER = "https://factory.fpt.ai/models/"  # + model id in lower case
+FREE_UNTIL = 1798476300  # 2026-12-28 23:45 in Vietnam
 LEDGER = ROOT / "outputs/_fpt_ledger.tsv"
 RATE_FILE = ROOT / "outputs/_fpt_rate.json"
 PRICE_EVERY = 120
@@ -108,15 +114,25 @@ class Stop(Exception):
         self.code = code
 
 
+def free_now(model):
+    """True when the page of the model shows a discount of 100 % and $0.00 for input and output."""
+    req = urllib.request.Request(OFFER + model.lower(), headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=60) as f:
+        text = f.read().decode(errors="replace")
+    text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", text))).split())
+    return bool(re.search(r"Pricing 100% OFF (?:Cached \$[\d.]+ \$0\.00/M tokens )?Input \$[\d.]+ \$0\.00/M tokens Output \$[\d.]+ \$0\.00/M tokens", text))
+
+
 def listed_price(model, tries=5):
-    """(USD per input token, USD per output token) from the public model list."""
+    """(USD per input token, USD per output token) from the public model list, or (0, 0) while the page of the model offers it for nothing."""
     for i in range(tries):
         try:
             data = json.loads(http_json("GET", "/models", 60)[1])["data"]
             hit = [m for m in data if m["id"] == model]
             if not hit:
                 raise Stop(f"{model} is not in the model list any more")
-            return float(hit[0]["pricing"]["prompt"]), float(hit[0]["pricing"]["completion"])
+            price = float(hit[0]["pricing"]["prompt"]), float(hit[0]["pricing"]["completion"])
+            return (0.0, 0.0) if any(price) and time.time() < FREE_UNTIL and free_now(model) else price
         except (OSError, ValueError, KeyError) as e:
             err = e
             time.sleep(5 * (i + 1))
@@ -151,7 +167,7 @@ class Rate:
                 every = json.loads(fh.read() or "{}")
             except ValueError:
                 every = {}
-            s = every.setdefault(self.model, {"rpm": self.top, "limit": None, "next": 0.0, "changed": time.time(), "hold": HOLD, "wait": CLIMB, "rising": False})
+            s = every.setdefault(f"{BASE} {self.model}", {"rpm": self.top, "limit": None, "next": 0.0, "changed": time.time(), "hold": HOLD, "wait": CLIMB, "rising": False})
             out = f(s)
             fh.seek(0)
             fh.truncate()
@@ -235,6 +251,8 @@ class Client:
     def check_price(self):
         if time.time() > self.deadline:
             raise Stop("time limit of this job", TIME_UP)
+        if time.time() > FREE_UNTIL and not self.cap:
+            raise Stop("the free period of the model is over and FPT_MAX_USD is 0")
         if time.time() - self.price_t > PRICE_EVERY:
             self.price, self.price_t = listed_price(self.model), time.time()
         if any(self.price) and self.usd >= self.cap:

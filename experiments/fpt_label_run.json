@@ -1,1 +1,1 @@
-{"mode": "full", "legs": 14, "note": "continues run 51930123760 from its cache; one request rate for the three datasets that follows the limit of the server (src/fpt_api.py, Rate), at most 90 per minute; legs of 165 minutes, one after the other"}
+{"mode": "full", "legs": 14, "note": "continues run 51932159786 from its cache on the new address of FPT (the account was moved to FPT Token Factory, the old key stopped at 00:14 on 2026-12-27); same model, NVFP4, prompts and settings; no call after 23:45 on 2026-12-28, when the free offer ends"}
