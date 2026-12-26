@@ -1,0 +1,80 @@
+"""Labels the three pools with an LLM of the FPT AI Marketplace: one pass (arm q4) and 25 views (arm q4v) of
+experiments/PREREG_study1_amendment_2026-12-26.md. Run by .github/workflows/fpt-label.yml; needs FPT_API_KEY and no package.
+
+    python3 scripts/fpt_label.py smoke --out outputs/ls_fpt_smoke          a few calls per dataset
+    python3 scripts/fpt_label.py full  --out outputs/ls_fpt --minutes 165  the pools; stops after --minutes, the same command continues from the cache
+
+The datasets run side by side and share the request limit in proportion to their pools.
+Exit 0: complete (prints DONE) or time is up. Exit 1: something needs a look.
+"""
+import argparse
+import os
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL, CAP = "Qwen4-35B-A3B", "2048"
+POOL = {"vi": ("data/aug/st_pool_train.jsonl", 30), "rest": ("data/aug/acos_rest_pool_train.jsonl", 22),
+        "laptop": ("data/aug/acos_laptop_pool_train.jsonl", 38)}  # requests per minute; 90 in all, the limit of the key is 100
+TIME_UP, TRANSIENT = 4, 5  # exit codes of src/fpt_api.py
+
+
+def commands(d, out, smoke):
+    pool, rpm = POOL[d]
+    api = ["--backend", "fpt", "--fpt_model", MODEL, "--rpm", str(rpm), "--workers", str(int(rpm * 1.5)), "--shots", "10", "--shot_seed", "42",
+           "--per_call", "10", "--hf_max_new", CAP]
+    one = [sys.executable, "-u", "src/llm_asqp.py", "label", "--dataset", d, "--in", pool, "--out", f"{out}/{d}_q4.jsonl", *api]
+    views = [sys.executable, "-u", "src/llm_views.py", "label", "--dataset", d, "--in", pool, "--out", f"{out}/{d}_q4v.jsonl", *api,
+             "--orders", "5", "--samples", "5", "--temp", "0.7", "--top_p", "1.0"]
+    return [(f"{out}/{d}_q4", one + (["--max_calls", "2"] if smoke else [])), (f"{out}/{d}_q4v", views + (["--limit", "10"] if smoke else []))]
+
+
+def work(d, out, smoke, state):
+    for stem, cmd in commands(d, out, smoke):
+        report = ROOT / f"{stem}.report.json"  # the last file both scripts write
+        for _ in range(1 if smoke else 10):
+            if report.exists():
+                break
+            p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            for line in p.stdout:
+                print(f"[{Path(stem).name}] {line.rstrip()[:600]}", flush=True)
+            code = p.wait()
+            if code == TIME_UP:
+                state[d] = "time is up"
+                return
+            if code not in (0, TRANSIENT):
+                state[d] = f"{Path(stem).name}: exit {code}"
+                return
+            if code == TRANSIENT and not smoke:
+                time.sleep(max(0, min(300, float(os.environ["FPT_DEADLINE"]) - time.time())))
+        if not report.exists():
+            state[d] = f"{Path(stem).name}: failed repeatedly"
+            return
+    state[d] = "done"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("mode", choices=["smoke", "full"])
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--minutes", type=float, default=165)
+    a = ap.parse_args()
+    os.environ["FPT_DEADLINE"] = str(time.time() + 60 * a.minutes)
+    (ROOT / a.out).mkdir(parents=True, exist_ok=True)
+    state = {}
+    threads = [threading.Thread(target=work, args=(d, a.out, a.mode == "smoke", state)) for d in POOL]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    print("STATE", state, flush=True)
+    if all(state.get(d) == "done" for d in POOL):
+        print("DONE", flush=True)
+    sys.exit(0 if all(state.get(d) in ("done", "time is up") for d in POOL) else 1)
+
+
+if __name__ == "__main__":
+    main()

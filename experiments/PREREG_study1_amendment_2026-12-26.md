@@ -32,3 +32,12 @@ is not offered by the inference services that were checked. The Vi shards that e
 
 ## Checks made before this text
 Four prompts with inner-train reviews (format, thinking off, five answers per call). No score was computed.
+
+## Result of the gate and change of the answer cap (2026-12-26, before any pool review was labelled)
+Mean inner-dev quad F1 of Qwen4-35B-A3B 28.340 (Vi 30.17, Rest 40.40, Laptop 14.45) against 28.137: passed. The two models are level: the 95 %
+bootstrap interval of the difference over reviews is -1.7 to +2.0.
+Change, approved by the authors: the cap of one answer is 2048 tokens for the pool labels of `q4` and `q4v`, not 1024. At 1024, 5 of the 43 Vi
+answers (0 of 90 on ACOS) were cut, because the model often writes an analysis before the JSON object, and a cut answer loses labels of its 10
+reviews. This departs from point 2 above (settings unchanged after the score). It was not needed to pass the gate and it can only help the LLM
+labeller, i.e. it works against the proposed method. Nothing else is changed.
+Execution: `scripts/fpt_label.py` in `.github/workflows/fpt-label.yml` (GitHub-hosted runner, no GPU).

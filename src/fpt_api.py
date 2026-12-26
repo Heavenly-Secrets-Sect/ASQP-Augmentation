@@ -92,8 +92,15 @@ def http_json(method, path, timeout, body=None, headers=None):
                 raise OSError(f"{type(e).__name__}: {e}") from e
 
 
+FATAL, TIME_UP, TRANSIENT = 3, 4, 5  # exit codes: do not try again (price, key, refused request) / FPT_DEADLINE reached / server trouble, worth another try
+
+
 class Stop(Exception):
     """A reason to end the run; what has been answered so far stays in the cache."""
+
+    def __init__(self, msg, code=FATAL):
+        super().__init__(msg)
+        self.code = code
 
 
 def listed_price(model, tries=5):
@@ -108,7 +115,7 @@ def listed_price(model, tries=5):
         except (OSError, ValueError, KeyError) as e:
             err = e
             time.sleep(5 * (i + 1))
-    raise Stop(f"the price of {model} could not be read ({type(err).__name__}): not calling without knowing it")
+    raise Stop(f"the price of {model} could not be read ({type(err).__name__}): not calling without knowing it", TRANSIENT)
 
 
 def spent(model):
@@ -127,11 +134,18 @@ class Client:
         self.cap = float(os.environ.get("FPT_MAX_USD", "0"))
         self.lock, self.next_t, self.stop = threading.Lock(), 0.0, threading.Event()
         self.usd, self.price, self.price_t = spent(model), (0.0, 0.0), 0.0
+        self.deadline = float(os.environ.get("FPT_DEADLINE", "inf"))  # unix time after which no new request is sent
         self.stats = {"calls": 0, "retries": 0, "prompt_tokens": 0, "completion_tokens": 0, "cut_at_cap": 0, "served_as": []}
-        self.check_price()
+        try:
+            self.check_price()
+        except Stop as e:
+            print(f"fpt: {e}", flush=True)
+            sys.exit(e.code)
         print(f"fpt: {model}, listed price {self.price[0] * 1e6:g} / {self.price[1] * 1e6:g} USD per million tokens, cap {self.cap:g} USD", flush=True)
 
     def check_price(self):
+        if time.time() > self.deadline:
+            raise Stop("time limit of this job", TIME_UP)
         if time.time() - self.price_t > PRICE_EVERY:
             self.price, self.price_t = listed_price(self.model), time.time()
         if any(self.price) and self.usd >= self.cap:
@@ -165,7 +179,7 @@ class Client:
                     raise OSError(err)
                 d = json.loads(text)
                 outs = [c["message"].get("content") or "" for c in sorted(d["choices"], key=lambda c: c["index"])]
-                if len(outs) != n or not all(outs):
+                if len(outs) != n or (not all(outs) and attempt < 3):  # an answer that stays empty is kept: it counts as an answer without labels
                     raise ValueError(f"{sum(map(bool, outs))} answers with text instead of {n}")
                 break
             except (OSError, ValueError, KeyError) as e:  # timeouts and dropped connections are OSErrors
@@ -178,7 +192,7 @@ class Client:
                     raise Stop("stopped")
                 time.sleep(1)
         else:
-            raise Stop(f"a request failed 8 times (last: {err})")
+            raise Stop(f"a request failed 8 times (last: {err})", TRANSIENT)
         u = d.get("usage") or {}
         pin, pout = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
         usd = pin * self.price[0] + pout * self.price[1]
@@ -196,7 +210,7 @@ class Client:
             with open(LEDGER, "a", encoding="utf-8") as f:
                 f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}\t{self.model}\t{pin}\t{pout}\t{usd:.6f}\n")
         if (u.get("completion_tokens_details") or {}).get("reasoning_tokens") or any(c["message"].get("reasoning_content") for c in d["choices"]) or any("<think>" in o for o in outs):
-            raise Stop("the answer holds reasoning tokens although thinking is off")
+            raise Stop("the answer holds reasoning tokens although thinking is off", TRANSIENT)
         return {"outputs": outs, "finish": finish, "usage": u, "model": d.get("model")}
 
     def run(self, jobs, label=""):
@@ -229,4 +243,5 @@ class Client:
                         stopped = e
                         self.stop.set()
         if stopped is not None:
-            raise SystemExit(f"fpt: {stopped} ({done}/{len(jobs)} calls of this part are cached)")
+            print(f"fpt: {stopped} ({done}/{len(jobs)} calls of this part are cached)", flush=True)
+            sys.exit(stopped.code)

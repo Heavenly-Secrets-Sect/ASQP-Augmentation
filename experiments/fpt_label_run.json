@@ -1,0 +1,1 @@
+{"mode": "smoke", "legs": 1, "note": "a few calls per dataset, to see that the runner reaches the API and can read the key"}

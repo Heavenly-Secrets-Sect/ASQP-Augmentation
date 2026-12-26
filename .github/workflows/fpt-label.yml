@@ -1,0 +1,72 @@
+# Labels the pools with Qwen4-35B-A3B through the FPT API (experiments/PREREG_study1_amendment_2026-12-26.md).
+# CPU only: no Kaggle session, no GPU quota, no release. Starts when experiments/fpt_label_run.json changes on main ("mode": smoke or full).
+# The legs run one after the other; each continues from the cached answers of the one before and ends at once when all labels are there.
+name: fpt-label
+
+on:
+  push:
+    branches: [main]
+    paths: [experiments/fpt_label_run.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fpt-label
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.p.outputs.mode }}
+      legs: ${{ steps.p.outputs.legs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json
+          r = json.load(open("experiments/fpt_label_run.json"))
+          assert r["mode"] in ("smoke", "full")
+          print("mode=" + r["mode"])
+          print("legs=" + json.dumps(list(range(1, (r["legs"] if r["mode"] == "full" else 1) + 1))))
+          EOF
+
+  label:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        leg: ${{ fromJSON(needs.plan.outputs.legs) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: outputs
+          key: fpt-label-${{ needs.plan.outputs.mode }}-none
+          restore-keys: fpt-label-${{ needs.plan.outputs.mode }}-
+      - name: Label
+        env:
+          FPT_API_KEY: ${{ secrets.FPT_API_KEY }}
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: |
+          if [ -z "$FPT_API_KEY" ]; then echo "::error::the secret FPT_API_KEY is not visible to this repository"; exit 1; fi
+          if [ "$MODE" = smoke ]; then dir=outputs/ls_fpt_smoke; else dir=outputs/ls_fpt; fi
+          python3 -u scripts/fpt_label.py "$MODE" --out "$dir" --minutes 165
+      - if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: outputs
+          key: fpt-label-${{ needs.plan.outputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.leg }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fpt-label-${{ needs.plan.outputs.mode }}-leg${{ matrix.leg }}
+          path: outputs
+          retention-days: 30
+          overwrite: true
