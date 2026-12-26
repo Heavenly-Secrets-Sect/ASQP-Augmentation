@@ -52,10 +52,10 @@ jobs:
           restore-keys: fpt-label-${{ needs.plan.outputs.mode }}-
       - name: Label
         env:
-          FPT_API_KEY: ${{ secrets.FPT_API_KEY }}
+          FPT_API_KEY: ${{ secrets.FPT_API_KEY_2 }}
           MODE: ${{ needs.plan.outputs.mode }}
         run: |
-          if [ -z "$FPT_API_KEY" ]; then echo "::error::the secret FPT_API_KEY is not visible to this repository"; exit 1; fi
+          if [ -z "$FPT_API_KEY" ]; then echo "::error::the secret FPT_API_KEY_2 is not visible to this repository"; exit 1; fi
           if [ "$MODE" = smoke ]; then dir=outputs/ls_fpt_smoke; else dir=outputs/ls_fpt; fi
           python3 -u scripts/fpt_label.py "$MODE" --out "$dir" --minutes 165
       - if: always()
