@@ -5,30 +5,19 @@
 # `sessions` và `est_hours` do `python3 scripts/kaggle_queue.py plan` tự ghi theo
 # experiments/run_plan.json; workflow chặn release nếu hai file lệch nhau.
 notebook: asqp-ci             # chỉ dùng cho CI, đừng trùng notebook chạy tay: saveKernel thay source bằng launcher
-sessions: [1, 2, 3]
+sessions: [1, 2]
 accelerator: gpu
 internet: true                # clone repo, tải ViT5/T5 từ Hugging Face
 secrets: [HF_TOKEN]           # bot truyền HF_TOKEN của Worker (CI_PASS_SECRETS) vào session: vinai/phobert-base-v2 đã gated
 budget_hours: 11.5            # giờ chạy tối đa mỗi session (bot: <= 11.5); plan xếp lịch ở 9 h để còn dư; truyền vào lệnh run qua BUDGET_HOURS
-est_hours: 9.5
+est_hours: 8.93
 
-# Notebook OFFLINE (Internet tắt): bot chọn tài khoản theo lớp trong Mongo (class:<id>, scripts/account-classes.mjs): rtx -> RTX Pro 6000 + cuộc thi
-# generalist-gaming-agent, t4 -> T4 x2; queue/inactive không nhận. Code đọc từ dataset asqp-code-<sha7> (workflow tạo lúc release), model từ Kaggle Models.
-offline:
-  code_dataset: kit2003/asqp-code-{sha7}
-  readers: [hectors18, vqb2004, tplouis, kitkit123123123123, kit2k3, tinnhmhng, nguyenmen19, anhnguyn4907, minhnguyen138, vitrantma]
-  datasets: [kit2003/asqp-wheels, kit2003/asqp-wheels-llm, kit2003/asqp-wheels-unsloth]
-  models:
-    - kit2003/t5-base/transformers/default/1
-    - kit2003/vit5-base/transformers/default/1
-    - kit2003/bert-base-uncased/transformers/default/1
-    - qwen-lm/qwen2.5/transformers/7b-instruct/1
-    # kit2003/phobert-base-v2 is a private model that the RTX accounts cannot read; no ASQP job uses it (add it only after sharing it)
-  rtx_only_models: [phobert]
-  classes: [rtx]               # Qwen-14B (28 GB bf16) does not fit one T4: this round only goes to RTX accounts
+# Round T4 chạy online (clone repo public). Khối `offline:` của các round RTX nằm ở commit a0c3939; chép lại từ đó khi cần.
+accounts: [KIETNT]            # workflow gửi danh sách này cho bot: round chỉ chạy trên các tài khoản ở đây (bỏ dòng này = mọi tài khoản được phép)
 
 # run_kaggle.sh tự `pip install -r requirements.txt` và chặn host không có GPU.
-setup: ""
+# Các round T4 so với những lần chạy cũ trên Tesla T4: máy khác loại thì dừng trước khi train (tốn vài giây quota).
+setup: 'n=$(nvidia-smi --query-gpu=name --format=csv,noheader | tee /dev/stderr | grep -cx "Tesla T4"); [ "$n" = 2 ] || { echo "cần 2 x Tesla T4, có $n"; exit 1; }'
 
 # Repo được clone vào /kaggle/temp; zip kết quả ghi vào $CI_OUTPUT_DIR (/kaggle/working) sau mỗi job,
 # nên /kaggle/working chỉ có đúng một zip và session bị cắt vẫn giữ mọi job đã xong.

@@ -102,7 +102,7 @@ jobs:
           fi
           tag=${RELEASE_TAG:-$(git rev-parse --short HEAD)}
           body=$(yq -o=json kaggle-run.yml | jq -c --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" --arg tag "$tag" --argjson dry "$dry" \
-            '{repo:$repo, sha:$sha, tag:$tag, manifest:., dry_run:$dry}')
+            '{repo:$repo, sha:$sha, tag:$tag, manifest:., dry_run:$dry} + (if .accounts then {accounts:.accounts} else {} end)')
           ts=$(date +%s)000
           sig=$(printf '%s.%s' "$ts" "$body" | openssl dgst -sha256 -hmac "$CI_RUN_SECRET" -hex | sed 's/^.* //')
           curl -sS --fail-with-body -X POST "$BOT_URL/ci/kaggle-run" -H "content-type: application/json" \
