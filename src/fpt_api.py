@@ -38,7 +38,7 @@ LEDGER = ROOT / "outputs/_fpt_ledger.tsv"
 RATE_FILE = ROOT / "outputs/_fpt_rate.json"
 PRICE_EVERY = 120
 LIMIT_PAUSE, LIMIT_TRIES = 60, 60  # the server asks for 60 s after a 429; a request gives up after this many of them
-CLIMB, HOLD, HOLD_MAX = 180, 900, 7200  # seconds without a refusal before the rate goes up: while it is rising / after a refusal / at most
+HOLD, HOLD_MAX = 900, 1800  # seconds after a refusal before the rate jumps up again: at first / at most
 RETRY = (408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524)
 HEAD = {"Content-Type": "application/json", "User-Agent": "python-client"}
 CONNECT_S = 5  # some connections to the host are dropped without an answer; the default would wait 75 s for each of them
@@ -150,8 +150,9 @@ class Rate:
 
     Down: a refusal (HTTP 429) stops all calls for LIMIT_PAUSE seconds and sets the rate to 94 % of the limit named in the message (80 % of the present
     rate when no limit is named or the rate was already below it). Refusals of calls sent before the last change only prolong the pause.
-    Up: successful answers do not tell the limit, so after HOLD seconds without a refusal the rate rises, first back to 94 % of the known limit, then by
-    half; it goes on every CLIMB seconds while nothing is refused, up to `top`. Each rise that is refused doubles the wait before the next one (HOLD_MAX at most).
+    Up: successful answers do not tell the limit, a refusal names it. So after HOLD seconds without a refusal the rate jumps to `top`: either the limit was
+    raised and the rate stays there, or one refusal tells the present limit and the rate goes to 94 % of it (back to the rate before the jump when no limit
+    is named). A jump that finds no higher limit doubles the wait before the next one (HOLD_MAX at most); one that does resets it. A jump costs one pause.
     """
 
     def __init__(self, model, top):
@@ -167,7 +168,7 @@ class Rate:
                 every = json.loads(fh.read() or "{}")
             except ValueError:
                 every = {}
-            s = every.setdefault(f"{BASE} {self.model}", {"rpm": self.top, "limit": None, "next": 0.0, "changed": time.time(), "hold": HOLD, "wait": CLIMB, "rising": False})
+            s = every.setdefault(f"{BASE} {self.model}", {"rpm": self.top, "limit": None, "next": 0.0, "changed": time.time(), "hold": HOLD, "before": None})
             out = f(s)
             fh.seek(0)
             fh.truncate()
@@ -181,13 +182,9 @@ class Rate:
             return s["next"] - now
         if s["rpm"] > self.top:
             s["rpm"] = self.top
-        elif s["rpm"] < self.top and now - s["changed"] >= s["wait"]:
-            if s["rising"]:  # the last rise was accepted
-                s["hold"] = HOLD
-            known = 0.94 * s["limit"] if s["limit"] else 0
-            new = min(self.top, known if s["rpm"] < known else 1.5 * s["rpm"])
-            print(f"fpt rate: {s['rpm']:.3g} -> {new:.3g} per minute (no refusal for {now - s['changed']:.0f} s)", flush=True)
-            s.update(rpm=new, changed=now, wait=CLIMB, rising=True)
+        elif s["rpm"] < self.top and now - s["changed"] >= min(s["hold"], HOLD_MAX):
+            print(f"fpt rate: {s['rpm']:.3g} -> {self.top:.3g} per minute (no refusal for {now - s['changed']:.0f} s)", flush=True)
+            s.update(before=s["rpm"], rpm=self.top, changed=now)
         s["next"] = now + 60 / s["rpm"]
         return 0
 
@@ -217,12 +214,17 @@ class Rate:
                 return
             if m:
                 s["limit"] = int(m[1])
-            known = 0.94 * s["limit"] if m and s["limit"] else 0
-            new = min(self.top, known if known and s["rpm"] > known else max(0.8 * s["rpm"], min(3.0, s["rpm"])))
-            if s["rising"]:
-                s["hold"] = min(HOLD_MAX, 2 * s["hold"])
-            print(f"fpt rate: {s['rpm']:.3g} -> {new:.3g} per minute (refused, limit named: {m[1] if m else 'none'}); next rise in {s['hold'] / 60:.0f} min", flush=True)
-            s.update(rpm=new, changed=now, wait=s["hold"], rising=False)
+            before = s.get("before")  # the rate before a jump, None when this is not the answer to a jump
+            known = 0.94 * int(m[1]) if m else 0
+            if 0 < known < s["rpm"]:
+                new = min(self.top, known)
+            elif before:
+                new = before
+            else:
+                new = max(0.8 * s["rpm"], min(3.0, s["rpm"]))
+            s["hold"] = min(HOLD_MAX, 2 * s["hold"]) if before and new <= before else HOLD
+            print(f"fpt rate: {s['rpm']:.3g} -> {new:.3g} per minute (refused, limit named: {m[1] if m else 'none'}); next jump in {s['hold'] / 60:.0f} min", flush=True)
+            s.update(rpm=new, changed=now, before=None)
         self._update(f)
 
     def now(self):
