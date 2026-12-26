@@ -2283,14 +2283,14 @@
     "e1t": {
       "goal": "E1 step 2: the unaugmented model on the full ACOS training sets with the setting chosen by round e1, 18 seeds; only for a dataset whose choice differs from lr 1e-4 / 20 epochs. PRIMARY: proposed (cv_<d>_v2) minus tuned baseline, two-sided Welch, Holm over the 2 datasets, experiments/e1_analysis.py test. Held until the vars are filled in from outputs/e1_choice.json. Tesla T4 only.",
       "openai_key": "no",
-      "status": "held: waits for round e1",
+      "status": "planned",
       "vars": {
-        "lr_rest": null,
-        "epochs_rest": null,
-        "patience_rest": null,
-        "lr_laptop": null,
-        "epochs_laptop": null,
-        "patience_laptop": null
+        "lr_rest": "5e-5",
+        "epochs_rest": 40,
+        "patience_rest": 10,
+        "lr_laptop": "2e-4",
+        "epochs_laptop": 20,
+        "patience_laptop": 5
       },
       "targets": [
         {
@@ -2316,7 +2316,7 @@
             53,
             59
           ],
-          "est_min": 30
+          "est_min": 38
         },
         {
           "run": "e1_laptop_tuned",
@@ -2341,7 +2341,7 @@
             53,
             59
           ],
-          "est_min": 50
+          "est_min": 26
         }
       ]
     }
