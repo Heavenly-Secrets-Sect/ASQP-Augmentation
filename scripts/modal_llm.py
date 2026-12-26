@@ -33,7 +33,7 @@ MODELS = {"qwen35_9b": ("Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba33
           "qwen32b": ("Qwen/Qwen2.5-32B-Instruct", "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd"),
           "qwen7b": ("Qwen/Qwen2.5-7B-Instruct", "a09a35458c702b33eeacc393d103063234e8bc28"),
           "gemma7b": ("google/gemma-7b", "ff6768d9368919a1f025a54f9f5aa0ee591730bb")}
-NEEDED = ["src", "llm/inlg.py", "llm/ft_views.py", "llm/locks", "experiments/modal_llm.json", "data"]  # data/aug: only the three pools, see _tree
+NEEDED = ["src", "llm/inlg.py", "llm/ft_views.py", "llm/locks", "scripts/compare_ft.py", "experiments/modal_llm.json", "data"]  # data: only the files listed in modal_llm.json, see _tree
 
 app = modal.App("asqp-llm-label")
 runs = modal.Volume.from_name("asqp-runs", create_if_missing=True)
