@@ -4,6 +4,9 @@ experiments/PREREG_study1_amendment_2026-12-26.md. Run by .github/workflows/fpt-
     python3 scripts/fpt_label.py smoke --out outputs/ls_fpt_smoke          a few calls per dataset
     python3 scripts/fpt_label.py full  --out outputs/ls_fpt --minutes 165  the pools; stops after --minutes, the same command continues from the cache
 
+    python3 scripts/fpt_label.py full --task rewrite --out outputs/qr_fpt  the second pool of experiments/PREREG_qr_second_generator_2026-12-27.md:
+                                                                           the training reviews rewritten by the same model (src/aug/synth_reviews.py)
+
 The datasets run side by side and share one request rate.
 Exit 0: complete (prints DONE) or time is up. Exit 1: something needs a look.
 """
@@ -23,7 +26,16 @@ MAX_RPM = 90  # per key, of all datasets together; src/fpt_api.py (Rate) goes be
 TIME_UP, TRANSIENT = 4, 5  # exit codes of src/fpt_api.py
 
 
-def commands(d, out, smoke):
+REWRITE = {"vi": ["--n", "20000", "--max_words", "80"],  # settings of data/aug/{syn,acos_rest,acos_laptop}_infill.report.json
+           **{d: ["--n", n, "--max_words", "110", "--lang", "en", "--domain", dom, *(v for s in ("train", "dev", "test") for v in (f"--{s}_path", f"data/acos/{d}/{s}.jsonl"))]
+              for d, n, dom in (("rest", "14300", "restaurant"), ("laptop", "27500", "laptop"))}}
+
+
+def commands(d, out, smoke, task="label"):
+    if task == "rewrite":
+        return [(f"{out}/{d}_infill", [sys.executable, "-u", "src/aug/synth_reviews.py", "--mode", "infill", "--out", f"{out}/{d}_infill.jsonl", *REWRITE[d],
+                                       "--llm_backend", "fpt", "--llm_model", MODEL, "--llm_temperature", "1.0", "--rpm", str(MAX_RPM), "--llm_workers", "16", "--latin_only",
+                                       *(["--max_calls", os.environ.get("SMOKE_CALLS", "2")] if smoke else [])])]
     pool, workers = POOL[d]
     api = ["--backend", "fpt", "--fpt_model", MODEL, "--rpm", str(MAX_RPM), "--workers", str(workers), "--shots", "10", "--shot_seed", "42",
            "--per_call", "10", "--hf_max_new", CAP]
@@ -33,8 +45,8 @@ def commands(d, out, smoke):
     return [(f"{out}/{d}_q4", one + (["--max_calls", "2"] if smoke else [])), (f"{out}/{d}_q4v", views + (["--limit", "10"] if smoke else []))]
 
 
-def work(d, out, smoke, state):
-    for stem, cmd in commands(d, out, smoke):
+def work(d, out, smoke, state, task="label"):
+    for stem, cmd in commands(d, out, smoke, task):
         report = ROOT / f"{stem}.report.json"  # the last file both scripts write
         for _ in range(1 if smoke else 10):
             if report.exists():
@@ -61,12 +73,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["smoke", "full"])
     ap.add_argument("--out", required=True)
+    ap.add_argument("--task", choices=["label", "rewrite"], default="label")
     ap.add_argument("--minutes", type=float, default=165)
     a = ap.parse_args()
     os.environ["FPT_DEADLINE"] = str(time.time() + 60 * a.minutes)
     (ROOT / a.out).mkdir(parents=True, exist_ok=True)
     state = {}
-    threads = [threading.Thread(target=work, args=(d, a.out, a.mode == "smoke", state)) for d in POOL]
+    threads = [threading.Thread(target=work, args=(d, a.out, a.mode == "smoke", state, a.task)) for d in POOL]
     for t in threads:
         t.start()
     for t in threads:

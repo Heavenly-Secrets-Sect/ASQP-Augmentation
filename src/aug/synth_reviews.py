@@ -23,6 +23,9 @@ Writes <out> and <out>.report.json (sizes, drops, tokens, length/emoji statistic
 the ACOS way (lower case, every non-alphanumeric character a separate token, e.g. "it ' s") before every check, and
 profiles are drawn only from reviews with at least one explicit span (a review without one has nothing to hide, so
 its output could only be dropped as a copy). --lang vi (default) is unchanged.
+--llm_backend fpt (round qr: a second pool written by Qwen4-35B-A3B): the same prompts call by call, filters and stopping
+rule, answered by the FPT API (src/fpt_api.py: free of charge or stopped, thinking off, top_p 1); an answer cut at
+--llm_max_new is dropped as a whole, and --latin_only drops lines with letters of another script (Qwen mixes in Chinese). openai (default) is unchanged.
 """
 import argparse
 import collections
@@ -33,6 +36,7 @@ import re
 import statistics
 import sys
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -149,6 +153,10 @@ def norm(t):
     return re.sub(r"\s+", " ", t.lower()).strip()
 
 
+def other_script(t):
+    return any(c.isalpha() and not unicodedata.name(c, "?").startswith("LATIN") for c in t)
+
+
 def trigrams(t):
     w = t.split()
     return {tuple(w[i:i + 3]) for i in range(len(w) - 2)}
@@ -198,6 +206,10 @@ def main():
     ap.add_argument("--llm_model", default="gpt-4.1-mini-2025-04-14")
     ap.add_argument("--llm_temperature", type=float, default=1.0)
     ap.add_argument("--llm_workers", type=int, default=8)
+    ap.add_argument("--llm_backend", choices=["openai", "fpt"], default="openai")
+    ap.add_argument("--llm_max_new", type=int, default=2048, help="fpt: answer cap in tokens (the longest answer of the OpenAI pools has 1,393)")
+    ap.add_argument("--latin_only", action="store_true", help="drop lines with a letter of another writing system (none in the training sets)")
+    ap.add_argument("--rpm", type=int, default=90, help="fpt: requests per minute at most")
     ap.add_argument("--min_words", type=int, default=4)
     ap.add_argument("--max_words", type=int, default=80)
     ap.add_argument("--max_jaccard", type=float, default=0.5)
@@ -213,6 +225,11 @@ def main():
     if a.lang == "en":
         norm = acos_tokenise
     load_env(ROOT / ".env")
+    client = None
+    if a.llm_backend == "fpt":
+        sys.path.insert(0, str(ROOT / "src"))
+        import fpt_api
+        client = fpt_api.Client(a.llm_model, a.rpm, a.llm_workers)
     train_items = load_jsonl(a.train_path)
     train = [x["text"] for x in train_items]
     acount = collections.defaultdict(collections.Counter)
@@ -250,9 +267,24 @@ def main():
         return PROMPT.format(shots="\n".join(f"- {t}" for t in shots), k=a.per_call,
                              specs="\n".join(f"{j + 1}. {sp}" for j, sp in enumerate(specs))), None
 
+    def key_of(i, p):
+        return hashlib.sha256(f"{a.llm_model}|{a.llm_temperature}|{a.mode}|{i}|{p}".encode()).hexdigest()
+
+    def ask_fpt(ids, cf):
+        """Answers of the FPT API for the calls that are not cached; each is written down as it arrives, so a stopped run continues here."""
+        todo = {i: p for i in ids for p in [prompt(i)[0]] if key_of(i, p) not in cache}
+        jobs = [(i, {"prompt": p, "temperature": a.llm_temperature, "max_tokens": a.llm_max_new, "top_p": 1.0}) for i, p in todo.items()]
+        for i, r in client.run(jobs, "rewrite") if jobs else ():
+            rec = {"key": key_of(i, todo[i]), "call": i, "model": a.llm_model, "resolved_model": r["model"], "prompt": todo[i], "output": r["outputs"][0],
+                   "finish": r["finish"][0], "usage": r["usage"], "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+            cache[rec["key"]] = rec
+            cf.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            cf.flush()
+            st["api_calls"] += 1
+
     def call(i):
         p, _ = prompt(i)
-        key = hashlib.sha256(f"{a.llm_model}|{a.llm_temperature}|{a.mode}|{i}|{p}".encode()).hexdigest()
+        key = key_of(i, p)
         if key in cache:
             return cache[key]
         resp = openai_chat(a.llm_model, p, a.llm_temperature)
@@ -268,6 +300,8 @@ def main():
                 m = min(m, a.max_calls - nxt)
             ids = list(range(nxt, nxt + m))
             nxt += m
+            if client:
+                ask_fpt(ids, cf)
             for rec in pool.map(call, ids):
                 if rec["key"] not in cache:
                     cache[rec["key"]] = rec
@@ -277,6 +311,9 @@ def main():
                 st["calls"] += 1
                 for k in ("prompt_tokens", "completion_tokens"):
                     st[k] += rec["usage"].get(k, 0)
+                if rec.get("finish") == "length":
+                    st["drop_call_cut"] += 1
+                    continue
                 lines = [ln for ln in rec["output"].splitlines() if ln.strip()]
                 visible = prompt(rec["call"])[1]
                 if visible is not None and len(lines) != len(visible):
@@ -291,6 +328,8 @@ def main():
                     st["lines"] += 1
                     if not a.min_words <= len(t.split()) <= a.max_words:
                         st["drop_length"] += 1
+                    elif a.latin_only and other_script(t):
+                        st["drop_other_script"] += 1
                     elif t in seen:
                         st["drop_exact_duplicate"] += 1
                     elif nd_held.max_jaccard(t) >= a.max_jaccard:

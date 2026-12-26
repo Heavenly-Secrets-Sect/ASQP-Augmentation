@@ -1,0 +1,72 @@
+# Rewrites the training reviews with Qwen4-35B-A3B through the FPT API: a second pool (experiments/PREREG_qr_second_generator_2026-12-27.md).
+# CPU only. Starts when experiments/fpt_rewrite_run.json changes on main. Same concurrency group as fpt-label, so it waits until the labelling has ended:
+# both use the request limit of the same key. Each leg continues from the cached answers of the one before.
+name: fpt-rewrite
+
+on:
+  push:
+    branches: [main]
+    paths: [experiments/fpt_rewrite_run.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fpt-label
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.p.outputs.mode }}
+      legs: ${{ steps.p.outputs.legs }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json
+          r = json.load(open("experiments/fpt_rewrite_run.json"))
+          assert r["mode"] in ("smoke", "full")
+          print("mode=" + r["mode"])
+          print("legs=" + json.dumps(list(range(1, (r["legs"] if r["mode"] == "full" else 1) + 1))))
+          EOF
+
+  rewrite:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        leg: ${{ fromJSON(needs.plan.outputs.legs) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: outputs
+          key: fpt-rewrite-${{ needs.plan.outputs.mode }}-none
+          restore-keys: fpt-rewrite-${{ needs.plan.outputs.mode }}-
+      - name: Rewrite
+        env:
+          FPT_API_KEY: ${{ secrets.FPT_API_KEY_2 }}
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: |
+          if [ -z "$FPT_API_KEY" ]; then echo "::error::the secret FPT_API_KEY_2 is not visible to this repository"; exit 1; fi
+          if [ "$MODE" = smoke ]; then dir=outputs/qr_fpt_smoke; else dir=outputs/qr_fpt; fi
+          python3 -u scripts/fpt_label.py "$MODE" --task rewrite --out "$dir" --minutes 165
+      - if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: outputs
+          key: fpt-rewrite-${{ needs.plan.outputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.leg }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fpt-rewrite-${{ needs.plan.outputs.mode }}-leg${{ matrix.leg }}
+          path: outputs
+          retention-days: 30
+          overwrite: true
