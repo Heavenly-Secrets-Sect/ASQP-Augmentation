@@ -3,7 +3,8 @@ study (arms(): baseline, proposed = gold + MvP-teacher vote + ADA joint, Copy, E
 The model is a profile (--profile, env ASQP_PROFILE): gemma (default, everything below) or qwen
 (Qwen/Qwen2.5-14B-Instruct as in the authors' LLM_QWen.ipynb: "json_format" prompt, one JSON list per review with
 ASCII escapes, "null" for implicit spans, effective batch 8; LoRA, lr, epochs, NEFTune and beam 5 as for gemma) or gemma_text
-(the gemma recipe with a plain-text prompt and target, experiments/PREREG_code_vs_text_2026-12-25.md).
+(the gemma recipe with a plain-text prompt and target, experiments/PREREG_code_vs_text_2026-12-25.md) or qwen35
+(the code prompt and target of gemma on Qwen/Qwen3.5-9B, experiments/PREREG_qwen35_2026-12-27.md).
 
     python llm/inlg.py preflight --model google/gemma-7b --cache_dir /path/to/models      # checks only
     python llm/inlg.py train --dataset vi --seed 42 --out_dir outputs/llm/vi_none/seed_42
@@ -134,6 +135,11 @@ Write each quadruplet of the list on one line, in this form:
 category: ... | aspect: ... | sentiment: ... | opinion: ...<end_of_turn>
 <start_of_turn>model
 '''
+# The code prompt of PROMPT_GEMMA, word for word, in the chat turns of Qwen3.5. The empty think block is what the model's own chat template writes for an answer without
+# reasoning (enable_thinking = false).
+PROMPT_QWEN35 = PROMPT_GEMMA.replace("<start_of_turn>user\n", "<|im_start|>user\n").replace(
+    "<end_of_turn>\n<start_of_turn>model\n", "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
+LORA_LINEAR = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
 PROFILES = {
     # INLG 2025 (LLM_Gemma.ipynb): the default; every setting as before the profiles were added
     "gemma": {"model": "google/gemma-7b", "prompt": PROMPT_GEMMA, "end": "<end_of_turn>",
@@ -148,11 +154,18 @@ PROFILES = {
     "qwen": {"model": "Qwen/Qwen2.5-14B-Instruct", "prompt": PROMPT_QWEN, "end": "<|im_end|>",
              "chat_tokens": ("<|im_start|>", "<|im_end|>"), "target": "json", "null": "null",
              "json_ascii": True, "batch": 8, "micro_tokens": 2048, "min_gpu_gb": 70},
+    # Qwen3.5-9B: three of four layers use gated delta attention, whose linear layers have other names; "lora" lists every linear layer of the text model
+    # (the image tower is not used and gets no LoRA). Batch, rank, lr and the rest as for gemma.
+    "qwen35": {"model": "Qwen/Qwen3.5-9B", "prompt": PROMPT_QWEN35, "end": "<|im_end|>",
+               "chat_tokens": ("<|im_start|>", "<|im_end|>", "<think>", "</think>"), "target": "code", "null": "NULL",
+               "json_ascii": False, "batch": 16, "micro_tokens": 4096, "min_gpu_gb": 40, "transformers": "5.18.0",
+               "lora": LORA_LINEAR + ("in_proj_qkv", "in_proj_z", "in_proj_a", "in_proj_b", "out_proj")},
 }
 PROFILE = dict(PROFILES["gemma"], name="gemma")
 END = PROFILE["end"]
 LANGUAGE = {"vi": "Vietnamese", "en": "English"}
-# --element_orders N (qwen profile only): the model is trained and used with N fixed orders of the four fields of every quadruple, the order named in the prompt
+# --element_orders N (profiles qwen and qwen35): the model is trained and used with N fixed orders of the four fields of every quadruple, the order named in the prompt
+# (qwen) or given by the order of the fields in the append() call of the prompt (qwen35)
 # (MvP-style views for the ft arm of notes/PREREG_llm_study_2026-12-20.md); N = 0 (default) leaves prompt and target exactly as before.
 EL_ORDERS = [("category", "aspect", "opinion", "sentiment"), ("aspect", "opinion", "category", "sentiment"),
              ("opinion", "aspect", "sentiment", "category"), ("sentiment", "category", "aspect", "opinion"),
@@ -268,6 +281,10 @@ class Labels:
 
 def prompt(d, text, order=None):
     p = PROFILE["prompt"].format(domain=DATASETS[d]["domain"], review=text, language=LANGUAGE[DATASETS[d]["lang"]])
+    if order and PROFILE["target"] == "code":  # the append() call of the prompt lists the fields in this order
+        old, new = (",\n".join(f'            "{k}": {k}' for k in o) for o in (("category", "aspect", "sentiment", "opinion"), order))
+        assert old in p, "the fields of the append() call are not in the prompt"
+        return p.replace(old, new, 1)
     if order:  # one extra line naming the order of the fields of each quadruple (qwen profile)
         assert "+ Input review:" in p, "--element_orders needs the qwen profile"
         p = p.replace("+ Input review:", "+ Fields of each quadruple, in this order: " + ", ".join(order) + ".\n+ Input review:", 1)
@@ -349,15 +366,34 @@ def add_lora(model, a):
         from unsloth import FastLanguageModel
         return FastLanguageModel.get_peft_model(
             model, r=a.rank, lora_alpha=a.rank * 2, lora_dropout=a.lora_dropout, bias="none", use_rslora=True,
-            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+            target_modules=list(PROFILE.get("lora", LORA_LINEAR)),
             use_gradient_checkpointing="unsloth" if a.grad_ckpt else False, random_state=a.seed)
     from peft import LoraConfig, TaskType, get_peft_model
     cfg = LoraConfig(task_type=TaskType.CAUSAL_LM, r=a.rank, lora_alpha=a.rank * 2, lora_dropout=a.lora_dropout,
-                     bias="none", target_modules="all-linear", use_rslora=True)
+                     bias="none", target_modules=list(PROFILE["lora"]) if "lora" in PROFILE else "all-linear", use_rslora=True)
     if a.grad_ckpt:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
     return get_peft_model(model, cfg)
+
+
+def check_lora(model):
+    """Profiles with a "lora" list: every named linear layer of the text model has a trainable LoRA pair and nothing else does. Returns {name: number of layers}."""
+    want = PROFILE.get("lora")
+    if not want:
+        return None
+    n = dict.fromkeys(want, 0)
+    for name, p in model.named_parameters():
+        if not p.requires_grad:
+            continue
+        m = re.search(r"\.(\w+)\.lora_([AB])\.", name)
+        if not m or m.group(1) not in n or "visual" in name:
+            raise SystemExit(f"trainable parameter outside the LoRA list: {name}")
+        n[m.group(1)] += m.group(2) == "B"
+    missing = [k for k, v in n.items() if v == 0]
+    if missing:
+        raise SystemExit(f"no LoRA on {missing}: the names of the linear layers differ from the profile's list")
+    return n
 
 
 def add_neftune(model, alpha):
@@ -376,7 +412,7 @@ def add_neftune(model, alpha):
 def versions():
     import importlib.metadata as md
     v = {"python": platform.python_version()}
-    for p in ("torch", "transformers", "peft", "accelerate", "tokenizers", "safetensors", "unsloth"):
+    for p in ("torch", "transformers", "peft", "accelerate", "tokenizers", "safetensors", "unsloth", "flash-linear-attention", "causal-conv1d"):
         try:
             v[p] = md.version(p)
         except md.PackageNotFoundError:
@@ -536,6 +572,9 @@ def cmd_train(a):
     model = add_lora(load_base(a, device), a)
     trainable = [p for p in model.parameters() if p.requires_grad]
     log(f"model loaded in {time.time() - t_load:.0f} s; trainable {sum(p.numel() for p in trainable) / 1e6:.1f} M")
+    lora_layers = check_lora(model)
+    if lora_layers:
+        log(f"LoRA layers: {lora_layers}")
     hook = add_neftune(model, a.neftune)
     from transformers import get_cosine_schedule_with_warmup
     opt = torch.optim.AdamW(trainable, lr=a.lr, weight_decay=a.weight_decay, betas=(0.9, 0.999), eps=1e-8,
@@ -650,7 +689,7 @@ def cmd_train(a):
            "seconds_train": train_seconds, "seconds_test": time.time() - t1, "oom_fallbacks": oom,
            "peak_gpu_mem_gb": torch.cuda.max_memory_allocated() / 2 ** 30 if device.type == "cuda" else None,
            "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None, "versions": versions(),
-           "command": " ".join(sys.argv), "hostname": socket.gethostname()}
+           "lora_layers": lora_layers, "command": " ".join(sys.argv), "hostname": socket.gethostname()}
     json.dump(cfg, open(out / "run_config.json", "w"), indent=1, ensure_ascii=False)
     json.dump(history, open(out / "history.json", "w"), indent=1)
     json.dump({"seed": a.seed, "dev": dev_metrics, "test": score([{"gold": [tuple(q) for q in r["gold"]],
@@ -739,7 +778,8 @@ def cmd_preflight(a):
     vs = versions()
     # The Unsloth backend runs with the peft / accelerate of the Kaggle image (unsloth_zoo needs peft >= 0.18): only transformers stays pinned,
     # the versions in use are recorded in run_config.json and listed in notes/DEVIATIONS.md.
-    for p, want in (PINNED if a.backend != "unsloth" else {"transformers": PINNED["transformers"]}).items():
+    pinned = {"transformers": PROFILE["transformers"]} if "transformers" in PROFILE else PINNED if a.backend != "unsloth" else {"transformers": PINNED["transformers"]}
+    for p, want in pinned.items():
         check(f"{p} == {want}", vs.get(p) == want, vs.get(p, "not installed"))
     if a.backend == "unsloth":
         try:
@@ -802,7 +842,7 @@ def cmd_preflight(a):
 def add_model_args(p):
     p.add_argument("--profile", choices=sorted(PROFILES), default=os.environ.get("ASQP_PROFILE", "gemma"),
                    help="model profile: prompt, target format and defaults (gemma = INLG Gemma-7B, the default; "
-                        "gemma_text = the same with a plain-text prompt and target; "
+                        "gemma_text = the same with a plain-text prompt and target; qwen35 = the code form on Qwen3.5-9B; "
                         "qwen = Qwen2.5-14B-Instruct as in LLM_QWen.ipynb); env ASQP_PROFILE")
     p.add_argument("--json_ascii", type=int, default=-1,
                    help="json target only: 1 = ASCII escapes (notebook), 0 = characters as they are; -1 = profile")
@@ -830,7 +870,7 @@ def main():
     p.add_argument("--train_path", default="", help="replaces the gold train file (RC); default: the dataset's train")
     p.add_argument("--aug_path", nargs="*", default=[])
     p.add_argument("--tuple_order", choices=["gold", "text"], default="gold")
-    p.add_argument("--element_orders", type=int, default=0, choices=[0, 1, 2, 3, 4, 5], help="qwen profile: train every review once per field order (1 to 5 fixed orders), the order named in the prompt; 0 = off (default)")
+    p.add_argument("--element_orders", type=int, default=0, choices=[0, 1, 2, 3, 4, 5], help="profiles qwen and qwen35: train every review once per field order (1 to 5 fixed orders), the order named in the prompt; 0 = off (default)")
     p.add_argument("--epochs", type=int, default=5)
     p.add_argument("--lr", type=float, default=2e-4)
     p.add_argument("--batch", type=int, default=0, help="effective batch; 0 = profile (gemma 16 = INLG 4 x grad "

@@ -13,9 +13,12 @@ import time
 from pathlib import Path
 
 
-def defaults(model_dir):
-    """top_k, repetition_penalty and stop ids that HF generate() takes from <model_dir>/generation_config.json."""
+def defaults(model_dir, may_be_missing=False):
+    """top_k, repetition_penalty and stop ids that HF generate() takes from <model_dir>/generation_config.json. A model that has no such file (Qwen3.5-9B,
+    may_be_missing) gets the values HF generate() falls back to: top_k 50, repetition_penalty 1.0; the caller gives the stop ids."""
     f = Path(model_dir) / "generation_config.json"
+    if not f.exists() and may_be_missing:
+        return {"top_k": 50, "repetition_penalty": 1.0, "eos": []}
     if not f.exists():
         raise SystemExit(f"{f} is missing: the HF path samples with its top_k / repetition_penalty, so vLLM must read it too")
     g = json.load(open(f))
@@ -46,10 +49,10 @@ def read_cache(path):
     return cache
 
 
-def load(model_dir, max_len, gpu_util=0.92, max_num_seqs=256, **kw):
+def load(model_dir, max_len, gpu_util=0.92, max_num_seqs=256, prefix_caching=True, **kw):
     from vllm import LLM
     return LLM(model=str(model_dir), dtype="bfloat16", max_model_len=max_len, gpu_memory_utilization=gpu_util, max_num_seqs=max_num_seqs,
-               enable_prefix_caching=True, **kw)
+               enable_prefix_caching=prefix_caching, **kw)
 
 
 def sample(llm, prompts, ids, n, temp, top_p, max_new, seed, gen, stop_ids=None, block=256, label="", stats=None):
