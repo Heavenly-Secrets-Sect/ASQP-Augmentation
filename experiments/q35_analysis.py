@@ -1,5 +1,5 @@
 """LLM student Qwen3.5-9B (registered in experiments/PREREG_qwen35_2026-12-27.md): LoRA in the code form, runs outputs/llm35/<d>_<arm>/seed_<s>.
-Arms none (gold, 5 epochs) / prop (gold + vote + ADA joint, 1 epoch) / copy (size-matched copy of gold, 1 epoch), all in text order, greedy decoding.
+Arms none (gold, 5 epochs) / prop (gold + pool labelled by the fine-tuned Qwen3.5-9B of part A + ADA joint, 1 epoch) / copy (size-matched copy of gold, 1 epoch), all in text order, greedy decoding.
 PRIMARY per dataset: prop - none, two-sided Welch on per-seed test quad F1, Holm over the 3 datasets. KEY SECONDARY: prop - copy, Holm over the 3 datasets. Without correction: copy - none.
 The test set is read ONCE, when all 45 runs are in (--allow-partial: audit only, prints no score).
     python3 experiments/q35_analysis.py [--allow-partial]
@@ -17,8 +17,8 @@ A = [42, 123, 2024, 7, 99]
 partial = "--allow-partial" in args
 TEST = {"vi": "data/restaurant_v1/test.jsonl", "rest": "data/acos/rest/test.jsonl", "laptop": "data/acos/laptop/test.jsonl"}
 ARMS = ["none", "prop", "copy"]
-WANT_AUG = {"none": lambda d: [], "prop": lambda d: [f"data/aug/cv_{d}_vote.jsonl", "data/aug/ada_joint.jsonl" if d == "vi" else f"data/aug/acos_{d}_ada_joint.jsonl"],
-            "copy": lambda d: [f"data/aug/cp_{d}_copy.jsonl"]}
+WANT_AUG = {"none": lambda d: [], "prop": lambda d: [f"data/aug/ls_{d}_ft.jsonl", "data/aug/ada_joint.jsonl" if d == "vi" else f"data/aug/acos_{d}_ada_joint.jsonl"],
+            "copy": lambda d: [f"data/aug/cp35_{d}_copy.jsonl"]}
 WANT_EPOCHS = {"none": 5, "prop": 1, "copy": 1}
 
 

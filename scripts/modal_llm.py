@@ -1,12 +1,12 @@
-"""LLM jobs on Modal, one GPU per job: the labelling left in Study 1 (arms q32v and ft) and the code-versus-text ablation (ct_*). Jobs: experiments/modal_llm.json.
+"""LLM jobs on Modal, one GPU per job: Qwen3.5-9B as labeller and student (q35_smoke, ft_*, s35_*) and the code-versus-text ablation (ct_*). Jobs: experiments/modal_llm.json.
 
     export ASQP_COMMIT=<sha>                                              # the code and data that run: a commit, never the working tree
-    python3 -m modal run scripts/modal_llm.py::download                   # once: Qwen2.5-32B / 7B-Instruct -> volume asqp-models (CPU only)
+    python3 -m modal run scripts/modal_llm.py::download                   # once: Qwen3.5-9B -> volume asqp-models (CPU only)
     read -s HF_TOKEN; export HF_TOKEN                                     # only for Gemma (gated): a token of an account that accepted its licence, kept out of files and history
     python3 -m modal run scripts/modal_llm.py::download --names gemma7b
-    python3 -m modal run --detach scripts/modal_llm.py::launch --tag vm_pilot --jobs pilot --max-usd 5
-    python3 scripts/compare_views.py ...                                  # is vLLM equivalent to the HF shards? (command in modal_llm.json)
-    python3 -m modal run --detach scripts/modal_llm.py::launch --tag vm --jobs q32v_vi,ft_rest --max-usd 25
+    export ASQP_GPU=H100                                                  # or RTX-PRO-6000 (default), A100-80GB
+    python3 -m modal run --detach scripts/modal_llm.py::launch --tag vm_smoke_h100 --jobs q35_smoke --max-usd 1.5      # one GPU type at a time: they share the merged folder
+    python3 -m modal run --detach scripts/modal_llm.py::launch --tag vm --jobs ft_rest,ft_laptop --max-usd 25
     python3 -m modal run scripts/modal_run.py::status --tag vm            # shared with the T4 runner, same volume layout
     python3 -m modal run scripts/modal_run.py::fetch --tag vm             # -> runs_inbox/results_vm.zip, then kaggle_queue.py ingest
 
@@ -26,9 +26,11 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[1] if modal.is_local() else Path("/repo_src")
 COMMIT = os.environ.get("ASQP_COMMIT", "")
-GPU = "RTX-PRO-6000"  # 96 GB: Qwen2.5-32B in bf16 leaves ~20 GB for the KV cache (80 GB cards: ~7 GB), and it is the GPU of the HF shards
-USD_PER_S = 0.0011    # GPU 0.000942 + 4 cores + 32 GiB, price list of 2026-12-24
-MODELS = {"qwen32b": ("Qwen/Qwen2.5-32B-Instruct", "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd"),
+USD_H = {"RTX-PRO-6000": 3.39, "H100": 4.29, "A100-80GB": 2.69}  # price list of 2026-12-27
+GPU = os.environ.get("ASQP_GPU", "RTX-PRO-6000")  # read on this machine; the container only runs the function it was made for
+USD_PER_S = (USD_H[GPU] + 4 * 0.0473 + 32 * 0.008) / 3600  # GPU + 4 cores + 32 GiB
+MODELS = {"qwen35_9b": ("Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba337b9a"),
+          "qwen32b": ("Qwen/Qwen2.5-32B-Instruct", "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd"),
           "qwen7b": ("Qwen/Qwen2.5-7B-Instruct", "a09a35458c702b33eeacc393d103063234e8bc28"),
           "gemma7b": ("google/gemma-7b", "ff6768d9368919a1f025a54f9f5aa0ee591730bb")}
 NEEDED = ["src", "llm/inlg.py", "llm/ft_views.py", "llm/locks", "experiments/modal_llm.json", "data"]  # data/aug: only the three pools, see _tree
@@ -57,9 +59,9 @@ def _tree():
 
 
 ENV = {"PYTHONUNBUFFERED": "1", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "ASQP_OFFLINE": "1", "VLLM_NO_USAGE_STATS": "1", "UNSLOTH_DISABLE_STATISTICS": "1",
-       "KM_QWEN32B": "/models/qwen32b", "KM_QWEN7B": "/models/qwen7b", "KM_GEMMA7B": "/models/gemma7b"}
+       "KM_QWEN35": "/models/qwen35_9b", "KM_QWEN32B": "/models/qwen32b", "KM_QWEN7B": "/models/qwen7b", "KM_GEMMA7B": "/models/gemma7b"}
 base = modal.Image.debian_slim(python_version="3.12")
-images = {k: base for k in ("vllm", "unsloth")}
+images = {k: base for k in ("vllm", "unsloth", "q35")}
 if modal.is_local():
     images = {k: base.uv_pip_install(requirements=[str(ROOT / f"llm/locks/modal-{k}.txt")]).env(ENV) for k in images}
     if COMMIT:
@@ -126,11 +128,16 @@ def step_unsloth(job: dict, k: int, tag: str, max_s: float):
     return _step(job, k, tag, max_s)
 
 
+@app.function(image=images["q35"], **GPU_ARGS)
+def step_q35(job: dict, k: int, tag: str, max_s: float):
+    return _step(job, k, tag, max_s)
+
+
 @app.function(image=base, volumes={"/runs": runs}, timeout=24 * 3600, cpu=0.125, memory=256, nonpreemptible=True)  # a restart here would start a step twice
 def run_job(job: dict, tag: str, max_s: float):
     """The steps of one job, each in its own image; the next one starts only after a success."""
     for k, s in enumerate(job["steps"]):
-        r = {"vllm": step_vllm, "unsloth": step_unsloth}[s["image"]].remote(job, k, tag, max_s)
+        r = {"vllm": step_vllm, "unsloth": step_unsloth, "q35": step_q35}[s["image"]].remote(job, k, tag, max_s)
         if r["rc"]:
             break
     runs.reload()
@@ -138,11 +145,11 @@ def run_job(job: dict, tag: str, max_s: float):
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{job['id']}.tsv").write_text(f"{job['id']}\t{r['seconds'] / 60:.1f}\t{r['rc']}\t{tag}\n")
     runs.commit()
-    return {"job": job["id"], "rc": r["rc"], "minutes": round(r["seconds"] / 60, 1), "gpu": r["gpu"], "usd": round(r["seconds"] * USD_PER_S, 2)}
+    return {"job": job["id"], "rc": r["rc"], "minutes": round(r["seconds"] / 60, 1), "gpu": r["gpu"], "usd": round(r["seconds"] * job["usd_per_s"], 2)}
 
 
 @app.local_entrypoint()
-def download(names: str = "qwen32b,qwen7b"):
+def download(names: str = "qwen35_9b"):
     for n, out in zip(names.split(","), fetch_model.map(names.split(","))):
         print(n, out)
 
@@ -156,7 +163,7 @@ def launch(tag: str, jobs: str, max_usd: float):
     if [i for i in ids if i not in spec]:
         raise SystemExit(f"unknown job; experiments/modal_llm.json has {', '.join(spec)}")
     max_s = max_usd / len(ids) / USD_PER_S
-    calls = [run_job.spawn({"id": i, **spec[i]}, tag, max_s) for i in ids]
+    calls = [run_job.spawn({"id": i, "usd_per_s": USD_PER_S, **spec[i]}, tag, max_s) for i in ids]
     meta = {"tag": tag, "commit": subprocess.run(["git", "rev-parse", COMMIT], cwd=ROOT, capture_output=True, text=True).stdout.strip(), "round": "modal_llm", "session": tag,
             "jobs": ids, "gpus": [f"Modal {GPU}"], "calls": [c.object_id for c in calls], "max_usd": max_usd, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
     f = Path(tempfile.mkdtemp()) / "session.json"
