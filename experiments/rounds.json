@@ -2071,6 +2071,63 @@
           "done": "outputs/ls_views/laptop_ft.report.json"
         }
       ]
+    },
+    "e4": {
+      "goal": "E4, asked for by the internal review (experiments/PREREG_e4_pool_english_2026-12-26.md, written before any run): on ACOS, does the voted pool add to gold + ADA data? New arm e4_<d>_ada = gold + ADA joint without the pool, configuration and 18 seeds of the proposed student cv_<d>_v2, Tesla T4 only. PRIMARY: with minus without, two-sided Welch, Holm over the 2 datasets; experiments/e4_analysis.py scores nothing until all 36 runs are in.",
+      "openai_key": "no",
+      "status": "planned",
+      "targets": [
+        {
+          "run": "e4_rest_ada",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99,
+            11,
+            13,
+            17,
+            19,
+            23,
+            29,
+            31,
+            37,
+            41,
+            43,
+            47,
+            53,
+            59
+          ],
+          "est_min": 60
+        },
+        {
+          "run": "e4_laptop_ada",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99,
+            11,
+            13,
+            17,
+            19,
+            23,
+            29,
+            31,
+            37,
+            41,
+            43,
+            47,
+            53,
+            59
+          ],
+          "est_min": 150
+        }
+      ]
     }
   }
 }
