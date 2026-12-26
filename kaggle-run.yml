@@ -5,15 +5,15 @@
 # `sessions` và `est_hours` do `python3 scripts/kaggle_queue.py plan` tự ghi theo
 # experiments/run_plan.json; workflow chặn release nếu hai file lệch nhau.
 notebook: asqp-ci             # chỉ dùng cho CI, đừng trùng notebook chạy tay: saveKernel thay source bằng launcher
-sessions: [1, 2, 3, 4]
+sessions: [2]
 accelerator: gpu
 internet: true                # clone repo, tải ViT5/T5 từ Hugging Face
 secrets: [HF_TOKEN]           # bot truyền HF_TOKEN của Worker (CI_PASS_SECRETS) vào session: vinai/phobert-base-v2 đã gated
 budget_hours: 11.5            # giờ chạy tối đa mỗi session (bot: <= 11.5); plan xếp lịch ở 9 h để còn dư; truyền vào lệnh run qua BUDGET_HOURS
-est_hours: 8.5
+est_hours: 7.07
 
 # Round T4 chạy online (clone repo public). Khối `offline:` của các round RTX nằm ở commit a0c3939; chép lại từ đó khi cần.
-accounts: [KIRZEA, BI9, ZERNEAS, BI4, BIN4, BIN5]  # workflow gửi danh sách này cho bot: round chỉ chạy trên các tài khoản ở đây (bỏ dòng này = mọi tài khoản được phép)
+accounts: [KIRZEA]  # workflow gửi danh sách này cho bot: round chỉ chạy trên các tài khoản ở đây (bỏ dòng này = mọi tài khoản được phép)
 
 # run_kaggle.sh tự `pip install -r requirements.txt` và chặn host không có GPU.
 # Các round T4 so với những lần chạy cũ trên Tesla T4: máy khác loại thì dừng trước khi train (tốn vài giây quota).
