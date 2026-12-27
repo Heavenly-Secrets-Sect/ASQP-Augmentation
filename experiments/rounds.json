@@ -2344,6 +2344,49 @@
           "est_min": 26
         }
       ]
+    },
+    "lsv": {
+      "goal": "STUDY 1, STUDENTS OF ARM q4v (experiments/PREREG_study1_amendment_2026-12-26.md: q4v takes the place of q32v): gold + pool labelled by Qwen4-35B-A3B with 25 views (data/aug/ls_<d>_q4v.jsonl) + ADA joint, text order, the configuration of the proposed student, seeds A. Family unchanged: 6 labeller arms x 3 datasets, Holm over 18 comparisons; experiments/ls_analysis.py is not run before arm ft is in as well. Tesla T4 only, like cv_<d>_v2 (the students of q14, q32, g7 and l8 ran on an RTX PRO 6000).",
+      "openai_key": "no",
+      "status": "planned",
+      "targets": [
+        {
+          "run": "ls_vi_q4v",
+          "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_q4v.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 284
+        },
+        {
+          "run": "ls_rest_q4v",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_q4v.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 113
+        },
+        {
+          "run": "ls_laptop_q4v",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_q4v.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 255
+        }
+      ]
     }
   }
 }

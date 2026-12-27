@@ -17,7 +17,7 @@ A = [42, 123, 2024, 7, 99]
 TEST = {"vi": "data/restaurant_v1/test.jsonl", "rest": "data/acos/rest/test.jsonl", "laptop": "data/acos/laptop/test.jsonl"}
 BASE = {"vi": "cf_none", "rest": "ac_rest_none", "laptop": "ac_laptop_none"}
 PROP = {"vi": "cv_vi_v2", "rest": "cv_rest_v2", "laptop": "cv_laptop_v2"}
-LAB = ["q14", "q32", "g7", "l8", "q32v", "ft"]
+LAB = ["q14", "q32", "g7", "l8", "q4v", "ft"]  # q4v took the place of q32v: PREREG_study1_amendment_2026-12-26.md
 TYPES = ["EA-EO", "EA-IO", "IA-EO", "IA-IO"]
 partial = "--allow-partial" in sys.argv
 
