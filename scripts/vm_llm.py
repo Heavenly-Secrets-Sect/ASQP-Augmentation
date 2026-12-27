@@ -21,8 +21,10 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,7 +75,8 @@ def cmd_setup(a):
     t0 = time.time()
     os.environ["UV_CACHE_DIR"] = "/models/uv_cache"
     envs = a.envs.split(",")
-    for k in envs:
+
+    def env(k):
         mod = "vllm" if k == "vllm" else "unsloth"
         py = ENVS / k / "bin/python"
         if not py.exists():
@@ -82,21 +85,40 @@ def cmd_setup(a):
         sh(f"{py} -c \"import {mod}, torch; print('{k}', {mod}.__version__, 'torch', torch.__version__, torch.cuda.get_device_name(0), (torch.ones(8, device='cuda') @ torch.ones(8, device='cuda')).item())\"")
         if k == "q35":
             sh(f"{py} -c \"from transformers.utils.import_utils import is_flash_linear_attention_available as f; import fla; assert f(); print('flash-linear-attention', fla.__version__)\"")
-    for m in names:
+
+    def model(m):
         repo, rev, _ = MODELS[m]
         code = (f"from huggingface_hub import snapshot_download as d; d('{repo}', revision='{rev}', local_dir='/models/{m}', "
                 "allow_patterns=['*.safetensors', '*.json', 'merges.txt', 'tokenizer.model'])")
-        sh(f"{ENVS}/{envs[-1]}/bin/python -c \"{code}\"")
+        sh(f"{uv} run -q --no-project --python 3.12 --with huggingface_hub==1.33.0 python -c \"{code}\"")
         sh(f"du -sh /models/{m}")
+
+    with ThreadPoolExecutor(8) as ex:  # the machine is billed while it installs: environments and weights at the same time
+        for f in [ex.submit(env, k) for k in envs] + [ex.submit(model, m) for m in names]:
+            f.result()
     print(f"setup done in {(time.time() - t0) / 60:.1f} min; machine up for {uptime_h():.2f} h", flush=True)
 
 
-def pack(tag):
+PACKING = threading.Lock()
+
+
+def pack(tag, wait=False):
+    """results_<tag>.zip of outputs/, without the adapters (large, only needed on this machine). In the background, so that the GPU does not wait; the last call waits."""
+    def work():
+        with PACKING:
+            _pack(tag)
+    if wait:
+        work()
+    elif not PACKING.locked():
+        threading.Thread(target=work).start()
+
+
+def _pack(tag):
     zpath = ROOT / f"results_{tag}.zip"
     tmp = zpath.with_suffix(".zip.tmp")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
         for q in sorted((ROOT / "outputs").rglob("*")):
-            if q.is_file() and "resume" not in q.parts:
+            if q.is_file() and "resume" not in q.parts and q.name != "adapter_model.safetensors":
                 z.write(q, q.relative_to(ROOT))
     tmp.replace(zpath)
     print(f"[pack] {zpath.name} {zpath.stat().st_size / 1e6:.1f} MB", flush=True)
@@ -116,6 +138,7 @@ def cmd_run(a):
     if lock.exists() and out(f"ps -p {lock.read_text()} -o args= | grep vm_llm"):
         sys.exit(f"already running (pid {lock.read_text()})")
     lock.write_text(str(os.getpid()))
+    (O / "_state" / "queue.end").unlink(missing_ok=True)
     sess = O / f"_sessions/{a.tag}/session.json"
     info = json.load(open(sess)) if sess.exists() else {"tag": a.tag, "round": "modal_llm", "session": a.tag, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "starts": []}
     info.update(commit=out(f"git -C {ROOT} rev-parse HEAD"), jobs=ids, gpus=gpu().splitlines(), usd_h=a.usd_h, max_usd=a.max_usd)
@@ -163,8 +186,10 @@ def cmd_run(a):
         if rc:
             print(f"[{i}] " + ("STOPPED: --max-usd reached" if rc == 124 else f"FAILED, see outputs/_logs/{i}.log") + "; the queue stops here", flush=True)
             break
+    pack(a.tag, wait=True)
     lock.unlink()
-    print(("ALL JOBS DONE" if not rc else "QUEUE STOPPED") + f": machine cost so far ${uptime_h() * a.usd_h:.2f}. The machine is still billed: fetch results_{a.tag}.zip, then DELETE it.", flush=True)
+    (O / "_state" / "queue.end").write_text("done" if not rc else "stopped")
+    print(("ALL JOBS DONE" if not rc else "QUEUE STOPPED") + f": machine cost so far ${uptime_h() * a.usd_h:.2f}. The machine is still billed, and may be billed even when powered off: fetch results_{a.tag}.zip, then DELETE it.", flush=True)
     return 1 if rc else 0
 
 
