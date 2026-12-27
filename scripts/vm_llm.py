@@ -23,6 +23,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -210,8 +211,18 @@ def main():
     p = sub.add_parser("setup"); p.add_argument("--models", default="qwen35_9b"); p.add_argument("--envs", default="q35,vllm", help="lock files llm/locks/modal-<name>.txt"); p.add_argument("--disk", default="", help="mount point of the large disk")
     p = sub.add_parser("run"); p.add_argument("--tag", required=True); p.add_argument("--jobs", required=True)
     p.add_argument("--usd-h", type=float, required=True); p.add_argument("--max-usd", type=float, required=True); p.add_argument("--poll", type=float, default=20)
+    p.add_argument("--poweroff-min", type=int, default=0, help="power the machine off this many minutes after the queue ends, fails or reaches the budget (0 = never; cancel with: shutdown -c)")
     p = sub.add_parser("status"); p.add_argument("--tag", default="")
     a = ap.parse_args()
+    if a.cmd == "run" and a.poweroff_min:
+        try:
+            rc = cmd_run(a)
+        except Exception:  # not SystemExit: a queue that did not start, or that runs already, must not power the machine off
+            traceback.print_exc()
+            rc = 1
+        os.sync()
+        sh(f"sudo shutdown -h +{a.poweroff_min}")
+        return rc
     return {"setup": cmd_setup, "run": cmd_run, "status": cmd_status}[a.cmd](a)
 
 
