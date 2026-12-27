@@ -1,5 +1,6 @@
 # uv pip compile (python 3.12, x86_64 manylinux_2_28), 2026-12-27; training of Qwen3.5-9B (profile qwen35 of llm/inlg.py), scripts/vm_llm.py.
 # flash-linear-attention: fast kernels of the gated delta attention layers. causal-conv1d has no wheel and is left out (transformers falls back to its PyTorch code).
+# triton 3.9.0 by hand, over the pin of torch 2.11.0 (3.6.0): flash-linear-attention asks for >= 3.7.1 on Blackwell GPUs (illegal memory accesses in the gated delta kernels). Install with --no-deps.
 accelerate==1.16.0
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5
@@ -91,7 +92,7 @@ torchao==0.18.0
 torchvision==0.26.0
 tqdm==4.70.2
 transformers==5.18.0
-triton==3.6.0
+triton==3.9.0
 trl==1.20.0
 typeguard==4.7.0
 typer==0.28.0
