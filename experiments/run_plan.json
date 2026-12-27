@@ -1,579 +1,264 @@
 {
- "round": "e1t",
+ "round": "lsv",
  "rounds": [
-  "e1t"
+  "lsv"
  ],
- "budget_hours": 2.8,
+ "budget_hours": 9.0,
  "gpus": 2,
  "min_per_example": 0.017012538837421508,
  "n_calibrated": 230,
- "created": "2026-12-27 00:33",
+ "created": "2026-12-27 22:06",
  "sessions": [
   {
    "session": 1,
    "jobs": [
-    "e1_rest_tuned:s42",
-    "e1_rest_tuned:s123",
-    "e1_rest_tuned:s2024",
-    "e1_rest_tuned:s7",
-    "e1_rest_tuned:s99",
-    "e1_rest_tuned:s11",
-    "e1_rest_tuned:s13",
-    "e1_rest_tuned:s17"
+    "ls_vi_q4v:s42",
+    "ls_vi_q4v:s123",
+    "ls_laptop_q4v:s42",
+    "ls_laptop_q4v:s123"
    ],
-   "est_hours": 2.53
+   "est_hours": 8.98
   },
   {
    "session": 2,
    "jobs": [
-    "e1_rest_tuned:s19",
-    "e1_rest_tuned:s23",
-    "e1_rest_tuned:s29",
-    "e1_rest_tuned:s31",
-    "e1_rest_tuned:s37",
-    "e1_rest_tuned:s41",
-    "e1_rest_tuned:s43",
-    "e1_rest_tuned:s47"
+    "ls_vi_q4v:s2024",
+    "ls_vi_q4v:s7",
+    "ls_laptop_q4v:s2024",
+    "ls_laptop_q4v:s7"
    ],
-   "est_hours": 2.53
+   "est_hours": 8.98
   },
   {
    "session": 3,
    "jobs": [
-    "e1_rest_tuned:s53",
-    "e1_rest_tuned:s59",
-    "e1_laptop_tuned:s42",
-    "e1_laptop_tuned:s123",
-    "e1_laptop_tuned:s2024",
-    "e1_laptop_tuned:s7",
-    "e1_laptop_tuned:s99",
-    "e1_laptop_tuned:s11",
-    "e1_laptop_tuned:s13",
-    "e1_laptop_tuned:s17",
-    "e1_laptop_tuned:s19",
-    "e1_laptop_tuned:s23"
+    "ls_vi_q4v:s99",
+    "ls_laptop_q4v:s99",
+    "ls_rest_q4v:s42",
+    "ls_rest_q4v:s123",
+    "ls_rest_q4v:s2024",
+    "ls_rest_q4v:s7"
    ],
-   "est_hours": 2.8
+   "est_hours": 8.5
   },
   {
    "session": 4,
    "jobs": [
-    "e1_laptop_tuned:s29",
-    "e1_laptop_tuned:s31",
-    "e1_laptop_tuned:s37",
-    "e1_laptop_tuned:s41",
-    "e1_laptop_tuned:s43",
-    "e1_laptop_tuned:s47",
-    "e1_laptop_tuned:s53",
-    "e1_laptop_tuned:s59"
+    "ls_rest_q4v:s99"
    ],
-   "est_hours": 1.73
+   "est_hours": 1.88
   }
  ],
  "jobs": {
-  "e1_rest_tuned:s42": {
-   "id": "e1_rest_tuned:s42",
-   "run": "e1_rest_tuned",
+  "ls_vi_q4v:s42": {
+   "id": "ls_vi_q4v:s42",
+   "run": "ls_vi_q4v",
    "seed": 42,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 42 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_vi_q4v --seeds 42 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_q4v.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 38,
+   "est_min": 284,
    "after": [],
    "outputs": [
-    "outputs/e1_rest_tuned/seed_42"
+    "outputs/ls_vi_q4v/seed_42"
    ],
-   "done": "outputs/e1_rest_tuned/seed_42/test_predictions.jsonl"
+   "done": "outputs/ls_vi_q4v/seed_42/test_predictions.jsonl"
   },
-  "e1_rest_tuned:s123": {
-   "id": "e1_rest_tuned:s123",
-   "run": "e1_rest_tuned",
+  "ls_vi_q4v:s123": {
+   "id": "ls_vi_q4v:s123",
+   "run": "ls_vi_q4v",
    "seed": 123,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 123 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_vi_q4v --seeds 123 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_q4v.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 38,
+   "est_min": 284,
    "after": [],
    "outputs": [
-    "outputs/e1_rest_tuned/seed_123"
+    "outputs/ls_vi_q4v/seed_123"
    ],
-   "done": "outputs/e1_rest_tuned/seed_123/test_predictions.jsonl"
+   "done": "outputs/ls_vi_q4v/seed_123/test_predictions.jsonl"
   },
-  "e1_rest_tuned:s2024": {
-   "id": "e1_rest_tuned:s2024",
-   "run": "e1_rest_tuned",
+  "ls_vi_q4v:s2024": {
+   "id": "ls_vi_q4v:s2024",
+   "run": "ls_vi_q4v",
    "seed": 2024,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 2024 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_vi_q4v --seeds 2024 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_q4v.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 38,
+   "est_min": 284,
    "after": [],
    "outputs": [
-    "outputs/e1_rest_tuned/seed_2024"
+    "outputs/ls_vi_q4v/seed_2024"
    ],
-   "done": "outputs/e1_rest_tuned/seed_2024/test_predictions.jsonl"
+   "done": "outputs/ls_vi_q4v/seed_2024/test_predictions.jsonl"
   },
-  "e1_rest_tuned:s7": {
-   "id": "e1_rest_tuned:s7",
-   "run": "e1_rest_tuned",
+  "ls_vi_q4v:s7": {
+   "id": "ls_vi_q4v:s7",
+   "run": "ls_vi_q4v",
    "seed": 7,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 7 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_vi_q4v --seeds 7 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_q4v.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 38,
+   "est_min": 284,
    "after": [],
    "outputs": [
-    "outputs/e1_rest_tuned/seed_7"
+    "outputs/ls_vi_q4v/seed_7"
    ],
-   "done": "outputs/e1_rest_tuned/seed_7/test_predictions.jsonl"
+   "done": "outputs/ls_vi_q4v/seed_7/test_predictions.jsonl"
   },
-  "e1_rest_tuned:s99": {
-   "id": "e1_rest_tuned:s99",
-   "run": "e1_rest_tuned",
+  "ls_vi_q4v:s99": {
+   "id": "ls_vi_q4v:s99",
+   "run": "ls_vi_q4v",
    "seed": 99,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 99 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_vi_q4v --seeds 99 --train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_q4v.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 38,
+   "est_min": 284,
    "after": [],
    "outputs": [
-    "outputs/e1_rest_tuned/seed_99"
+    "outputs/ls_vi_q4v/seed_99"
    ],
-   "done": "outputs/e1_rest_tuned/seed_99/test_predictions.jsonl"
+   "done": "outputs/ls_vi_q4v/seed_99/test_predictions.jsonl"
   },
-  "e1_rest_tuned:s11": {
-   "id": "e1_rest_tuned:s11",
-   "run": "e1_rest_tuned",
-   "seed": 11,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 11 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_11"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_11/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s13": {
-   "id": "e1_rest_tuned:s13",
-   "run": "e1_rest_tuned",
-   "seed": 13,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 13 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_13"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_13/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s17": {
-   "id": "e1_rest_tuned:s17",
-   "run": "e1_rest_tuned",
-   "seed": 17,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 17 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_17"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_17/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s19": {
-   "id": "e1_rest_tuned:s19",
-   "run": "e1_rest_tuned",
-   "seed": 19,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 19 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_19"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_19/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s23": {
-   "id": "e1_rest_tuned:s23",
-   "run": "e1_rest_tuned",
-   "seed": 23,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 23 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_23"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_23/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s29": {
-   "id": "e1_rest_tuned:s29",
-   "run": "e1_rest_tuned",
-   "seed": 29,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 29 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_29"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_29/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s31": {
-   "id": "e1_rest_tuned:s31",
-   "run": "e1_rest_tuned",
-   "seed": 31,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 31 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_31"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_31/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s37": {
-   "id": "e1_rest_tuned:s37",
-   "run": "e1_rest_tuned",
-   "seed": 37,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 37 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_37"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_37/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s41": {
-   "id": "e1_rest_tuned:s41",
-   "run": "e1_rest_tuned",
-   "seed": 41,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 41 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_41"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_41/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s43": {
-   "id": "e1_rest_tuned:s43",
-   "run": "e1_rest_tuned",
-   "seed": 43,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 43 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_43"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_43/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s47": {
-   "id": "e1_rest_tuned:s47",
-   "run": "e1_rest_tuned",
-   "seed": 47,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 47 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_47"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_47/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s53": {
-   "id": "e1_rest_tuned:s53",
-   "run": "e1_rest_tuned",
-   "seed": 53,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 53 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_53"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_53/test_predictions.jsonl"
-  },
-  "e1_rest_tuned:s59": {
-   "id": "e1_rest_tuned:s59",
-   "run": "e1_rest_tuned",
-   "seed": 59,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_rest_tuned --seeds 59 --lang en --model_name google-t5/t5-base --lr 5e-5 --epochs 40 --patience 10 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl",
-   "examples": null,
-   "est_min": 38,
-   "after": [],
-   "outputs": [
-    "outputs/e1_rest_tuned/seed_59"
-   ],
-   "done": "outputs/e1_rest_tuned/seed_59/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s42": {
-   "id": "e1_laptop_tuned:s42",
-   "run": "e1_laptop_tuned",
+  "ls_rest_q4v:s42": {
+   "id": "ls_rest_q4v:s42",
+   "run": "ls_rest_q4v",
    "seed": 42,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 42 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_rest_q4v --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_q4v.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 113,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_42"
+    "outputs/ls_rest_q4v/seed_42"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_42/test_predictions.jsonl"
+   "done": "outputs/ls_rest_q4v/seed_42/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s123": {
-   "id": "e1_laptop_tuned:s123",
-   "run": "e1_laptop_tuned",
+  "ls_rest_q4v:s123": {
+   "id": "ls_rest_q4v:s123",
+   "run": "ls_rest_q4v",
    "seed": 123,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 123 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_rest_q4v --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_q4v.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 113,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_123"
+    "outputs/ls_rest_q4v/seed_123"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_123/test_predictions.jsonl"
+   "done": "outputs/ls_rest_q4v/seed_123/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s2024": {
-   "id": "e1_laptop_tuned:s2024",
-   "run": "e1_laptop_tuned",
+  "ls_rest_q4v:s2024": {
+   "id": "ls_rest_q4v:s2024",
+   "run": "ls_rest_q4v",
    "seed": 2024,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 2024 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_rest_q4v --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_q4v.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 113,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_2024"
+    "outputs/ls_rest_q4v/seed_2024"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_2024/test_predictions.jsonl"
+   "done": "outputs/ls_rest_q4v/seed_2024/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s7": {
-   "id": "e1_laptop_tuned:s7",
-   "run": "e1_laptop_tuned",
+  "ls_rest_q4v:s7": {
+   "id": "ls_rest_q4v:s7",
+   "run": "ls_rest_q4v",
    "seed": 7,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 7 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_rest_q4v --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_q4v.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 113,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_7"
+    "outputs/ls_rest_q4v/seed_7"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_7/test_predictions.jsonl"
+   "done": "outputs/ls_rest_q4v/seed_7/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s99": {
-   "id": "e1_laptop_tuned:s99",
-   "run": "e1_laptop_tuned",
+  "ls_rest_q4v:s99": {
+   "id": "ls_rest_q4v:s99",
+   "run": "ls_rest_q4v",
    "seed": 99,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 99 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_rest_q4v --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_q4v.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 113,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_99"
+    "outputs/ls_rest_q4v/seed_99"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_99/test_predictions.jsonl"
+   "done": "outputs/ls_rest_q4v/seed_99/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s11": {
-   "id": "e1_laptop_tuned:s11",
-   "run": "e1_laptop_tuned",
-   "seed": 11,
+  "ls_laptop_q4v:s42": {
+   "id": "ls_laptop_q4v:s42",
+   "run": "ls_laptop_q4v",
+   "seed": 42,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 11 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_laptop_q4v --seeds 42 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_q4v.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 255,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_11"
+    "outputs/ls_laptop_q4v/seed_42"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_11/test_predictions.jsonl"
+   "done": "outputs/ls_laptop_q4v/seed_42/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s13": {
-   "id": "e1_laptop_tuned:s13",
-   "run": "e1_laptop_tuned",
-   "seed": 13,
+  "ls_laptop_q4v:s123": {
+   "id": "ls_laptop_q4v:s123",
+   "run": "ls_laptop_q4v",
+   "seed": 123,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 13 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_laptop_q4v --seeds 123 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_q4v.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 255,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_13"
+    "outputs/ls_laptop_q4v/seed_123"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_13/test_predictions.jsonl"
+   "done": "outputs/ls_laptop_q4v/seed_123/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s17": {
-   "id": "e1_laptop_tuned:s17",
-   "run": "e1_laptop_tuned",
-   "seed": 17,
+  "ls_laptop_q4v:s2024": {
+   "id": "ls_laptop_q4v:s2024",
+   "run": "ls_laptop_q4v",
+   "seed": 2024,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 17 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_laptop_q4v --seeds 2024 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_q4v.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 255,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_17"
+    "outputs/ls_laptop_q4v/seed_2024"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_17/test_predictions.jsonl"
+   "done": "outputs/ls_laptop_q4v/seed_2024/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s19": {
-   "id": "e1_laptop_tuned:s19",
-   "run": "e1_laptop_tuned",
-   "seed": 19,
+  "ls_laptop_q4v:s7": {
+   "id": "ls_laptop_q4v:s7",
+   "run": "ls_laptop_q4v",
+   "seed": 7,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 19 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_laptop_q4v --seeds 7 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_q4v.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 255,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_19"
+    "outputs/ls_laptop_q4v/seed_7"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_19/test_predictions.jsonl"
+   "done": "outputs/ls_laptop_q4v/seed_7/test_predictions.jsonl"
   },
-  "e1_laptop_tuned:s23": {
-   "id": "e1_laptop_tuned:s23",
-   "run": "e1_laptop_tuned",
-   "seed": 23,
+  "ls_laptop_q4v:s99": {
+   "id": "ls_laptop_q4v:s99",
+   "run": "ls_laptop_q4v",
+   "seed": 99,
    "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 23 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
+   "command": "python -u src/train_paraphrase.py --output_dir outputs/ls_laptop_q4v --seeds 99 --lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_q4v.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
    "examples": null,
-   "est_min": 26,
+   "est_min": 255,
    "after": [],
    "outputs": [
-    "outputs/e1_laptop_tuned/seed_23"
+    "outputs/ls_laptop_q4v/seed_99"
    ],
-   "done": "outputs/e1_laptop_tuned/seed_23/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s29": {
-   "id": "e1_laptop_tuned:s29",
-   "run": "e1_laptop_tuned",
-   "seed": 29,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 29 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
-   "examples": null,
-   "est_min": 26,
-   "after": [],
-   "outputs": [
-    "outputs/e1_laptop_tuned/seed_29"
-   ],
-   "done": "outputs/e1_laptop_tuned/seed_29/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s31": {
-   "id": "e1_laptop_tuned:s31",
-   "run": "e1_laptop_tuned",
-   "seed": 31,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 31 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
-   "examples": null,
-   "est_min": 26,
-   "after": [],
-   "outputs": [
-    "outputs/e1_laptop_tuned/seed_31"
-   ],
-   "done": "outputs/e1_laptop_tuned/seed_31/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s37": {
-   "id": "e1_laptop_tuned:s37",
-   "run": "e1_laptop_tuned",
-   "seed": 37,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 37 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
-   "examples": null,
-   "est_min": 26,
-   "after": [],
-   "outputs": [
-    "outputs/e1_laptop_tuned/seed_37"
-   ],
-   "done": "outputs/e1_laptop_tuned/seed_37/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s41": {
-   "id": "e1_laptop_tuned:s41",
-   "run": "e1_laptop_tuned",
-   "seed": 41,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 41 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
-   "examples": null,
-   "est_min": 26,
-   "after": [],
-   "outputs": [
-    "outputs/e1_laptop_tuned/seed_41"
-   ],
-   "done": "outputs/e1_laptop_tuned/seed_41/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s43": {
-   "id": "e1_laptop_tuned:s43",
-   "run": "e1_laptop_tuned",
-   "seed": 43,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 43 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
-   "examples": null,
-   "est_min": 26,
-   "after": [],
-   "outputs": [
-    "outputs/e1_laptop_tuned/seed_43"
-   ],
-   "done": "outputs/e1_laptop_tuned/seed_43/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s47": {
-   "id": "e1_laptop_tuned:s47",
-   "run": "e1_laptop_tuned",
-   "seed": 47,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 47 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
-   "examples": null,
-   "est_min": 26,
-   "after": [],
-   "outputs": [
-    "outputs/e1_laptop_tuned/seed_47"
-   ],
-   "done": "outputs/e1_laptop_tuned/seed_47/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s53": {
-   "id": "e1_laptop_tuned:s53",
-   "run": "e1_laptop_tuned",
-   "seed": 53,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 53 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
-   "examples": null,
-   "est_min": 26,
-   "after": [],
-   "outputs": [
-    "outputs/e1_laptop_tuned/seed_53"
-   ],
-   "done": "outputs/e1_laptop_tuned/seed_53/test_predictions.jsonl"
-  },
-  "e1_laptop_tuned:s59": {
-   "id": "e1_laptop_tuned:s59",
-   "run": "e1_laptop_tuned",
-   "seed": 59,
-   "aug": null,
-   "command": "python -u src/train_paraphrase.py --output_dir outputs/e1_laptop_tuned --seeds 59 --lang en --model_name google-t5/t5-base --lr 2e-4 --epochs 20 --patience 5 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl",
-   "examples": null,
-   "est_min": 26,
-   "after": [],
-   "outputs": [
-    "outputs/e1_laptop_tuned/seed_59"
-   ],
-   "done": "outputs/e1_laptop_tuned/seed_59/test_predictions.jsonl"
+   "done": "outputs/ls_laptop_q4v/seed_99/test_predictions.jsonl"
   }
  }
 }

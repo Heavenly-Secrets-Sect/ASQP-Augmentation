@@ -10,7 +10,7 @@ accelerator: gpu
 internet: true                # clone repo, tải ViT5/T5 từ Hugging Face
 secrets: [HF_TOKEN]           # bot truyền HF_TOKEN của Worker (CI_PASS_SECRETS) vào session: vinai/phobert-base-v2 đã gated
 budget_hours: 11.5            # giờ chạy tối đa mỗi session (bot: <= 11.5); plan xếp lịch ở 9 h để còn dư; truyền vào lệnh run qua BUDGET_HOURS
-est_hours: 2.8
+est_hours: 8.98
 
 # Round T4 chạy online (clone repo public). Khối `offline:` của các round RTX nằm ở commit a0c3939; chép lại từ đó khi cần.
 accounts: [ZERNEAS, KIRZEA, BI9, BIN5]  # workflow gửi danh sách này cho bot: round chỉ chạy trên các tài khoản ở đây (bỏ dòng này = mọi tài khoản được phép)
