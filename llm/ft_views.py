@@ -118,7 +118,7 @@ def main():
         ids = {p: tok(p, add_special_tokens=False)["input_ids"] for ps in all_prompts for p in ps}
         print(f"vllm: {len(ids)} prompts, longest {max(map(len, ids.values()))} tokens, {gen_cfg}", flush=True)
         llm = VS.load(a.merged, max(map(len, ids.values())) + a.max_new + 8, a.gpu_util, max_num_seqs=1024,
-                      prefix_caching=a.profile != "qwen35")  # gated delta attention keeps a running state, not a list of keys: nothing to gain, one risk less
+                      prefix_caching=a.profile != "qwen35", **({"use_replayssm": True} if a.profile == "qwen35" else {}))  # gated delta attention keeps a running state, not a list of keys: nothing to gain, one risk less
     else:
         import torch
         dev = "cuda" if torch.cuda.is_available() else "cpu"
