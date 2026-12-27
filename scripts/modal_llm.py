@@ -63,7 +63,7 @@ ENV = {"PYTHONUNBUFFERED": "1", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "
 base = modal.Image.debian_slim(python_version="3.12")
 images = {k: base for k in ("vllm", "unsloth", "q35")}
 if modal.is_local():
-    images = {k: base.uv_pip_install(requirements=[str(ROOT / f"llm/locks/modal-{k}.txt")]).env(ENV) for k in images}
+    images = {k: base.uv_pip_install(requirements=[str(ROOT / f"llm/locks/modal-{k}.txt")], extra_options="--no-deps").env(ENV) for k in images}
     if COMMIT:
         images = {k: im.add_local_dir(_tree(), "/repo_src") for k, im in images.items()}
 
