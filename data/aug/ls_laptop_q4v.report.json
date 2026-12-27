@@ -1,0 +1,45 @@
+{
+ "in": "data/aug/acos_laptop_pool_train.jsonl",
+ "texts_in": 21095,
+ "texts_out": 13526,
+ "quads_out": 18321,
+ "dropped_ungrounded": 19,
+ "orders": 5,
+ "samples": 5,
+ "temp": 0.7,
+ "vote_min": 13,
+ "views": 25,
+ "model": "fpt/Qwen4-35B-A3B",
+ "backend": "fpt",
+ "max_new": 2048,
+ "answers_without_json": 1357,
+ "answers": 52750,
+ "sampler_stats": {
+  "calls": 2855,
+  "retries": 17,
+  "limited": 11,
+  "prompt_tokens": 4917758,
+  "completion_tokens": 6053411,
+  "cut_at_cap": 0,
+  "served_as": [
+   "Qwen4-35B-A3B"
+  ]
+ },
+ "quads_per_view": {
+  "0": 1.66,
+  "1": 1.71,
+  "2": 1.73,
+  "3": 1.56,
+  "4": 1.65
+ },
+ "timing": {
+  "order3_s": 2825.3,
+  "order3_prompts": 745,
+  "order4_s": 6741.2,
+  "order4_prompts": 2110
+ },
+ "seconds_per_text_all_views": 0.453,
+ "extrapolation_pool_hours": {
+  "48513_texts": 6.1
+ }
+}

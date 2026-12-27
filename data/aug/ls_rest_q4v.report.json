@@ -1,0 +1,43 @@
+{
+ "in": "data/aug/acos_rest_pool_train.jsonl",
+ "texts_in": 11511,
+ "texts_out": 8246,
+ "quads_out": 11990,
+ "dropped_ungrounded": 9,
+ "orders": 5,
+ "samples": 5,
+ "temp": 0.7,
+ "vote_min": 13,
+ "views": 25,
+ "model": "fpt/Qwen4-35B-A3B",
+ "backend": "fpt",
+ "max_new": 2048,
+ "answers_without_json": 544,
+ "answers": 28800,
+ "sampler_stats": {
+  "calls": 849,
+  "retries": 3,
+  "limited": 2,
+  "prompt_tokens": 776886,
+  "completion_tokens": 1805035,
+  "cut_at_cap": 1,
+  "served_as": [
+   "Qwen4-35B-A3B"
+  ]
+ },
+ "quads_per_view": {
+  "0": 1.7,
+  "1": 1.74,
+  "2": 1.81,
+  "3": 1.64,
+  "4": 1.66
+ },
+ "timing": {
+  "order4_s": 8691.1,
+  "order4_prompts": 849
+ },
+ "seconds_per_text_all_views": 0.755,
+ "extrapolation_pool_hours": {
+  "48513_texts": 10.2
+ }
+}

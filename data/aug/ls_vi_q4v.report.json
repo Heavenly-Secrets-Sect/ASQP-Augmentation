@@ -1,0 +1,43 @@
+{
+ "in": "data/aug/st_pool_train.jsonl",
+ "texts_in": 15907,
+ "texts_out": 14840,
+ "quads_out": 33994,
+ "dropped_ungrounded": 21,
+ "orders": 5,
+ "samples": 5,
+ "temp": 0.7,
+ "vote_min": 13,
+ "views": 25,
+ "model": "fpt/Qwen4-35B-A3B",
+ "backend": "fpt",
+ "max_new": 2048,
+ "answers_without_json": 703,
+ "answers": 39775,
+ "sampler_stats": {
+  "calls": 126,
+  "retries": 2,
+  "limited": 2,
+  "prompt_tokens": 185737,
+  "completion_tokens": 449865,
+  "cut_at_cap": 0,
+  "served_as": [
+   "Qwen4-35B-A3B"
+  ]
+ },
+ "quads_per_view": {
+  "0": 3.02,
+  "1": 3.11,
+  "2": 3.19,
+  "3": 2.85,
+  "4": 2.81
+ },
+ "timing": {
+  "order4_s": 728.2,
+  "order4_prompts": 126
+ },
+ "seconds_per_text_all_views": 0.046,
+ "extrapolation_pool_hours": {
+  "48513_texts": 0.6
+ }
+}

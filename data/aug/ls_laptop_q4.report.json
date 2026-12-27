@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/acos_laptop_pool_train.jsonl",
+ "texts_in": 21095,
+ "texts_out": 20558,
+ "quads_out": 34765,
+ "dropped_ungrounded": 300,
+ "invalid_tuples": 372,
+ "model": "fpt/Qwen4-35B-A3B"
+}

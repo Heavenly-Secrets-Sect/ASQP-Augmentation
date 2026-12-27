@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/st_pool_train.jsonl",
+ "texts_in": 15907,
+ "texts_out": 15866,
+ "quads_out": 48212,
+ "dropped_ungrounded": 176,
+ "invalid_tuples": 34,
+ "model": "fpt/Qwen4-35B-A3B"
+}

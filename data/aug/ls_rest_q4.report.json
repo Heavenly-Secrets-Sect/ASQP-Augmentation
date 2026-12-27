@@ -1,0 +1,9 @@
+{
+ "in": "data/aug/acos_rest_pool_train.jsonl",
+ "texts_in": 11511,
+ "texts_out": 11306,
+ "quads_out": 19388,
+ "dropped_ungrounded": 86,
+ "invalid_tuples": 86,
+ "model": "fpt/Qwen4-35B-A3B"
+}
