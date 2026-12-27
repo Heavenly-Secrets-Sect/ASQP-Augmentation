@@ -1,0 +1,31 @@
+{
+ "in": "data/aug/st_pool_train.jsonl",
+ "texts_in": 15907,
+ "texts_out": 15868,
+ "quads_out": 46489,
+ "dropped_ungrounded": 45,
+ "invalid_answers": 1403,
+ "orders": 5,
+ "samples": 5,
+ "temp": 0.7,
+ "vote_min": 13,
+ "model": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+ "profile": "qwen35",
+ "adapter": "outputs/ft_adapters_q35/vi/seed_42/adapter",
+ "timing": {
+  "load_s": 44.9,
+  "order0_s": 2106.5,
+  "order1_s": 2106.2,
+  "order2_s": 2101.4,
+  "order3_s": 2107.2,
+  "order4_s": 2107.8
+ },
+ "backend": "vllm",
+ "max_new": 512,
+ "sampler_stats": {
+  "answers": 397675,
+  "out_tokens": 49627786,
+  "cut_answers": 1
+ },
+ "seconds_per_text_all_views": 0.662
+}

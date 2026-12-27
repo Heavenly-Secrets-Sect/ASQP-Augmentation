@@ -2388,6 +2388,49 @@
         }
       ]
     },
+    "lsf": {
+      "goal": "STUDY 1, STUDENTS OF ARM ft (experiments/PREREG_qwen35_2026-12-27.md, part A): gold + pool labelled by Qwen3.5-9B fine-tuned on the gold training set, 25 views (data/aug/ls_<d>_ft.jsonl) + ADA joint, text order, the configuration of the proposed student, seeds A. Last arm of the family of 6 labeller arms x 3 datasets (Holm over 18); experiments/ls_analysis.py is run once, when lsv and lsf are both complete. Tesla T4 only, like lsv and cv_<d>_v2.",
+      "openai_key": "no",
+      "status": "planned",
+      "targets": [
+        {
+          "run": "ls_vi_ft",
+          "args": "--train_path data/restaurant_v1/train.jsonl --test_path data/restaurant_v1/test.jsonl --lr 1e-4 --aug_path data/aug/ls_vi_ft.jsonl --aug_path data/aug/ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 298
+        },
+        {
+          "run": "ls_rest_ft",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/rest/train.jsonl --dev_path data/acos/rest/dev.jsonl --test_path data/acos/rest/test.jsonl --aug_path data/aug/ls_rest_ft.jsonl --aug_path data/aug/acos_rest_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 141
+        },
+        {
+          "run": "ls_laptop_ft",
+          "args": "--lang en --model_name google-t5/t5-base --lr 1e-4 --train_path data/acos/laptop/train.jsonl --dev_path data/acos/laptop/dev.jsonl --test_path data/acos/laptop/test.jsonl --aug_path data/aug/ls_laptop_ft.jsonl --aug_path data/aug/acos_laptop_ada_joint.jsonl --tuple_order text --batch_size 8 --grad_accum 2",
+          "seeds": [
+            42,
+            123,
+            2024,
+            7,
+            99
+          ],
+          "est_min": 320
+        }
+      ]
+    },
     "qt": {
       "goal": "ROUND qr, STEP 1 (experiments/PREREG_qr_second_generator_2026-12-27.md): the five MvP teachers per dataset are trained once more (settings of round cv, whose checkpoints were deleted) and label the pools of both new generators, GPT-6 Luna (gr) and Qwen4-35B-A3B (qr), 5 views each, greedy. The vote runs locally after ingest: python3 src/aug/mvd.py select --in <the five files> --out data/aug/<g>_<d>_vote.jsonl --n 100000. No score of the teachers is used. Tesla T4 only.",
       "openai_key": "no",

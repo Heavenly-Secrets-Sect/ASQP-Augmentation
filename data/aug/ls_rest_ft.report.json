@@ -1,0 +1,31 @@
+{
+ "in": "data/aug/acos_rest_pool_train.jsonl",
+ "texts_in": 11511,
+ "texts_out": 11290,
+ "quads_out": 20958,
+ "dropped_ungrounded": 81,
+ "invalid_answers": 815,
+ "orders": 5,
+ "samples": 5,
+ "temp": 0.7,
+ "vote_min": 13,
+ "model": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+ "profile": "qwen35",
+ "adapter": "outputs/ft_adapters_q35/rest/seed_42/adapter",
+ "timing": {
+  "load_s": 34.9,
+  "order0_s": 1099.7,
+  "order1_s": 1096.0,
+  "order2_s": 1093.3,
+  "order3_s": 1098.1,
+  "order4_s": 1095.4
+ },
+ "backend": "vllm",
+ "max_new": 512,
+ "sampler_stats": {
+  "answers": 287775,
+  "out_tokens": 19991339,
+  "cut_answers": 0
+ },
+ "seconds_per_text_all_views": 0.476
+}

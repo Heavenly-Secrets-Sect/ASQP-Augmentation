@@ -1,0 +1,31 @@
+{
+ "in": "data/aug/acos_laptop_pool_train.jsonl",
+ "texts_in": 21095,
+ "texts_out": 20086,
+ "quads_out": 30124,
+ "dropped_ungrounded": 121,
+ "invalid_answers": 5085,
+ "orders": 5,
+ "samples": 5,
+ "temp": 0.7,
+ "vote_min": 13,
+ "model": "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+ "profile": "qwen35",
+ "adapter": "outputs/ft_adapters_q35/laptop/seed_42/adapter",
+ "timing": {
+  "load_s": 48.2,
+  "order0_s": 1860.9,
+  "order1_s": 1858.5,
+  "order2_s": 1861.4,
+  "order3_s": 1861.5,
+  "order4_s": 1861.2
+ },
+ "backend": "vllm",
+ "max_new": 512,
+ "sampler_stats": {
+  "answers": 527375,
+  "out_tokens": 29972053,
+  "cut_answers": 3
+ },
+ "seconds_per_text_all_views": 0.441
+}
