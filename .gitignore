@@ -43,6 +43,7 @@ INLG_2025_src.zip
 data/aug/ac_ens/
 data/aug/adat_inner/vi_s99.jsonl
 data/aug/cv_mvpt/
+data/aug/qr_mvpt/
 data/aug/ens_inner/
 data/aug/ens_train/
 data/aug/llm_smoke/
