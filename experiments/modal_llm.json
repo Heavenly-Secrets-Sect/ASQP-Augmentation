@@ -357,6 +357,150 @@
      "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_copy/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cp35_vi_copy.jsonl"
     }
    ]
+  },
+  "s35m_smoke": {
+   "what": "code path of the s35m jobs on Modal: 5 steps, 8 test reviews; no score is read",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/_smoke35m/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl --max_steps 5 --limit_test 8"
+    }
+   ]
+  },
+  "s35m_vi_42": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, vi, seed 42 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_mvpt/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_rest_42": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, rest, seed 42 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_mvpt/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_laptop_42": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, laptop, seed 42 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_mvpt/seed_42 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_vi_123": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, vi, seed 123 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_mvpt/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_rest_123": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, rest, seed 123 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_mvpt/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_laptop_123": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, laptop, seed 123 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_mvpt/seed_123 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_vi_2024": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, vi, seed 2024 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_mvpt/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_rest_2024": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, rest, seed 2024 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_mvpt/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_laptop_2024": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, laptop, seed 2024 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_mvpt/seed_2024 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_vi_7": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, vi, seed 7 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_mvpt/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_rest_7": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, rest, seed 7 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_mvpt/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_laptop_7": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, laptop, seed 7 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_mvpt/seed_7 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_vi_99": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, vi, seed 99 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_mvpt/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_vi_vote.jsonl data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_rest_99": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, rest, seed 99 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_mvpt/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_rest_vote.jsonl data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35m_laptop_99": {
+   "what": "Qwen3.5-9B, gold + pool labelled by the MvP teachers + ADA, laptop, seed 99 (experiments/PREREG_qwen35_mvp_labels_2026-12-28.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_mvpt/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
   }
  }
 }

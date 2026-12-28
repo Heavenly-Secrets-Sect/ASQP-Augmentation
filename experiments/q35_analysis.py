@@ -3,6 +3,7 @@ Arms none (gold, 5 epochs) / prop (gold + pool labelled by the fine-tuned Qwen3.
 PRIMARY per dataset: prop - none, two-sided Welch on per-seed test quad F1, Holm over the 3 datasets. KEY SECONDARY: prop - copy, Holm over the 3 datasets. Without correction: copy - none.
 The test set is read ONCE, when all 45 runs are in (--allow-partial: audit only, prints no score).
     python3 experiments/q35_analysis.py [--allow-partial]
+--mvpt: the added arm of experiments/PREREG_qwen35_mvp_labels_2026-12-28.md, PRIMARY prop - mvpt, KEY SECONDARY mvpt - none, without correction mvpt - copy; read once, when its 15 runs are in.
 """
 import json
 import statistics as S
@@ -13,13 +14,16 @@ from asqp_common import load_jsonl, quad_tuple, score  # noqa: E402
 from scipy import stats  # noqa: E402
 
 args = sys.argv[1:]
+MVPT = "--mvpt" in args  # added arm: the voted pool of the MvP teachers instead of the own labels
 A = [42, 123, 2024, 7, 99]
 partial = "--allow-partial" in args
 TEST = {"vi": "data/restaurant_v1/test.jsonl", "rest": "data/acos/rest/test.jsonl", "laptop": "data/acos/laptop/test.jsonl"}
-ARMS = ["none", "prop", "copy"]
+ARMS = ["none", "prop", "copy"] + (["mvpt"] if MVPT else [])
+PAIRS = (("prop", "mvpt"), ("mvpt", "none"), ("mvpt", "copy")) if MVPT else (("prop", "none"), ("prop", "copy"), ("copy", "none"))
 WANT_AUG = {"none": lambda d: [], "prop": lambda d: [f"data/aug/ls_{d}_ft.jsonl", "data/aug/ada_joint.jsonl" if d == "vi" else f"data/aug/acos_{d}_ada_joint.jsonl"],
-            "copy": lambda d: [f"data/aug/cp35_{d}_copy.jsonl"]}
-WANT_EPOCHS = {"none": 5, "prop": 1, "copy": 1}
+            "copy": lambda d: [f"data/aug/cp35_{d}_copy.jsonl"],
+            "mvpt": lambda d: [f"data/aug/cv_{d}_vote.jsonl"] + WANT_AUG["prop"](d)[1:]}
+WANT_EPOCHS = {"none": 5, "prop": 1, "copy": 1, "mvpt": 1}
 
 
 def holm(ps):
@@ -76,15 +80,17 @@ for d in TEST:
         x = f(arm)
         print(f"{arm:5s} {S.mean(x):6.2f} ± {S.stdev(x):.2f} | P {S.mean(f(arm, 'precision')):.1f} R {S.mean(f(arm, 'recall')):.1f}")
         out[f"{d}:{arm}"] = {"mean": S.mean(x), "sd": S.stdev(x), "seeds": dict(zip(A, x))}
-    for a1, a2 in (("prop", "none"), ("prop", "copy"), ("copy", "none")):
+    for a1, a2 in PAIRS:
         r = welch(f(a1), f(a2)); out[f"{d}:{a1}-{a2}"] = {"diff": r[0], "ci": [r[1], r[2]], "p": r[3]}
-for name, pair in (("PRIMARY: prop - none", "prop-none"), ("KEY SECONDARY: prop - copy", "prop-copy")):
-    print(f"\n{name}, Welch two-sided, Holm over 3 datasets")
+for name, (a1, a2) in zip(("PRIMARY", "KEY SECONDARY"), PAIRS):
+    pair = f"{a1}-{a2}"
+    print(f"\n{name}: {a1} - {a2}, Welch two-sided, Holm over 3 datasets")
     ks = [f"{d}:{pair}" for d in TEST]
     for k, pa in zip(ks, holm([out[k]["p"] if out[k]["p"] == out[k]["p"] else 1.0 for k in ks])):
         r = out[k]; r["holm"] = pa
         print(f"  {k:16s} {r['diff']:+.2f} [{r['ci'][0]:+.2f}, {r['ci'][1]:+.2f}]  p {r['p']:.3g}  Holm {pa:.3g}")
-print("without correction: copy - none")
+a1, a2 = PAIRS[2]
+print(f"without correction: {a1} - {a2}")
 for d in TEST:
-    r = out[f"{d}:copy-none"]; print(f"  {d:8s} {r['diff']:+.2f} [{r['ci'][0]:+.2f}, {r['ci'][1]:+.2f}]  p {r['p']:.3g}")
-json.dump(out, open("outputs/q35_scores.json", "w"), indent=1)
+    r = out[f"{d}:{a1}-{a2}"]; print(f"  {d:8s} {r['diff']:+.2f} [{r['ci'][0]:+.2f}, {r['ci'][1]:+.2f}]  p {r['p']:.3g}")
+json.dump(out, open("outputs/q35_mvpt_scores.json" if MVPT else "outputs/q35_scores.json", "w"), indent=1)
