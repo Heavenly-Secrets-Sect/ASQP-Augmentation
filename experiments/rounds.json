@@ -2672,7 +2672,7 @@
     "qs": {
       "goal": "ROUND qr, STEP 2: students gr_<d> and qr_<d> = gold + voted pool of the new generator + ADA joint, configuration of cv_<d>_v2, seeds A. PRIMARY: each arm minus the unaugmented model (10 seeds), two-sided Welch, Holm over 2 generators x 3 datasets; test scores of both arms are read together, once, when all 30 runs are in. Held until the vote files exist. Tesla T4 only.",
       "openai_key": "no",
-      "status": "planned",
+      "status": "done 2026-12-28: 30/30 students on Modal (RTX PRO 6000), audit clean, test read once",
       "vars": {
         "gr_vi_vote": "data/aug/gr_vi_vote.jsonl",
         "qr_vi_vote": "data/aug/qr_vi_vote.jsonl",
