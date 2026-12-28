@@ -69,3 +69,5 @@ Written before the pool of either new generator exists and before any teacher or
 - Secondary, without correction: each new pool minus the GPT-4.1-mini pool, and on ACOS minus the tuned unaugmented model of study E1.
 - The test scores of both new arms are read together, once, when all 30 runs are in and the audit is clean. If one pool cannot be finished, this is reported and the family stays at 6.
 - The wording rules above hold for each generator on its own.
+
+Amendment 2026-12-28 (before any student finished, no score read): the 30 students run on an RTX PRO 6000 (Modal) instead of a Tesla T4; everything else is unchanged.

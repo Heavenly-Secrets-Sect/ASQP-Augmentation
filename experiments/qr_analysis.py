@@ -3,6 +3,7 @@ Arm <g>_<d> = gold + voted pool of the new writer + ADA joint, configuration of 
 PRIMARY: each arm - unaugmented model (10 seeds), two-sided Welch on per-seed test quad F1, Holm over 2 writers x 3 datasets.
 SECONDARY (uncorrected): arm - the GPT-4.1-mini pool (cv_<d>_v2, 5 seeds); on ACOS arm - the tuned unaugmented model of E1 (18 seeds).
 The test scores of both arms are read ONCE, when all 30 runs are in (--allow-partial: audit only, nothing is scored). Written before any of the 30 students was trained.
+The 30 students run on an RTX PRO 6000 (Modal), not on the T4 of the reference arms: changed on 2026-12-28 before any student had finished.
     python3 experiments/qr_analysis.py [--allow-partial]
 """
 import json
@@ -61,7 +62,7 @@ for d in TEST:
                   and a["test_path"] == TEST[d])
             if arm in NEW:  # the configuration of cv_<d>_v2 with the pool of the new writer
                 ok &= (a["aug_path"] == [f"data/aug/{arm}_{d}_vote.jsonl", ada(d)] and a.get("tuple_order") == "text" and int(a["batch_size"]) == 8
-                       and int(a["grad_accum"]) == 2 and float(a["lr"]) == 1e-4 and "T4" in (cfg.get("gpu") or ""))
+                       and int(a["grad_accum"]) == 2 and float(a["lr"]) == 1e-4 and "RTX PRO 6000" in (cfg.get("gpu") or ""))
             if d != "vi":
                 ok &= a.get("lang") == "en" and a["model_name"] == "google-t5/t5-base"
             if not ok:
