@@ -1,0 +1,9 @@
+{
+ "syn": "data/aug/qr_rest_infill.jsonl",
+ "train_path": "data/acos/rest/train.jsonl",
+ "stats": {
+  "kept": 11335,
+  "overlaps a review outside train": 892,
+  "source outside train": 2073
+ }
+}
