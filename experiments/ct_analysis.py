@@ -16,6 +16,7 @@ SEEDS = [42, 123, 2024, 7, 99]
 TEST = {"vi": "data/restaurant_v1/test.jsonl", "rest": "data/acos/rest/test.jsonl", "laptop": "data/acos/laptop/test.jsonl"}
 ARMS = {"code": ("none", "gemma"), "text": ("none_text", "gemma_text")}
 MAY_DIFFER = {"profile", "model", "out_dir", "max_len", "max_new_tokens", "force", "cache_dir"}  # max_len / max_new_tokens follow one rule from the training targets
+ADDED = {"element_orders": 0, "lora_alpha": 0}  # options added to llm/inlg.py after the code runs; 0 = the earlier behaviour (no field orders, alpha = twice the rank)
 SAME_VERSION = ("torch", "transformers", "tokenizers", "peft", "unsloth")
 
 
@@ -54,7 +55,7 @@ for d in TEST:
     for s in SEEDS:  # the two arms of a seed differ in nothing but the form
         if (d, "code", s) in runs and (d, "text", s) in runs:
             c, t = runs[(d, "code", s)][1], runs[(d, "text", s)][1]
-            diff = [k for k in sorted(set(c["args"]) | set(t["args"])) if k not in MAY_DIFFER and c["args"].get(k) != t["args"].get(k)]
+            diff = [k for k in sorted(set(c["args"]) | set(t["args"])) if k not in MAY_DIFFER and c["args"].get(k, ADDED.get(k)) != t["args"].get(k, ADDED.get(k))]
             diff += [k for k in ("n_train_total", "optimizer_steps", "data_sha256") if c[k] != t[k]]
             diff += [k for k in SAME_VERSION if c["versions"].get(k, "").split("+")[0] != t["versions"].get(k, "").split("+")[0]]
             bad += [f"{d} seed {s}: code and text runs differ in {k}" for k in diff]
