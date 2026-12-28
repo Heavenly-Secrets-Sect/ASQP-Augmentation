@@ -2434,7 +2434,7 @@
     "qt": {
       "goal": "ROUND qr, STEP 1 (experiments/PREREG_qr_second_generator_2026-12-27.md): the five MvP teachers per dataset are trained once more (settings of round cv, whose checkpoints were deleted) and label the pools of both new generators, GPT-6 Luna (gr) and Qwen4-35B-A3B (qr), 5 views each, greedy. The vote runs locally after ingest: python3 src/aug/mvd.py select --in <the five files> --out data/aug/<g>_<d>_vote.jsonl --n 100000. No score of the teachers is used. Tesla T4 only.",
       "openai_key": "no",
-      "status": "planned",
+      "status": "done 2026-12-28: 30/30 jobs in 4 sessions (T4), label files audited (30 files, 5 views per text), votes made locally; teacher scores not read",
       "targets": [
         {
           "run": "qt_vi_mvpt",
@@ -2674,12 +2674,12 @@
       "openai_key": "no",
       "status": "planned",
       "vars": {
-        "gr_vi_vote": null,
-        "qr_vi_vote": null,
-        "gr_rest_vote": null,
-        "qr_rest_vote": null,
-        "gr_laptop_vote": null,
-        "qr_laptop_vote": null
+        "gr_vi_vote": "data/aug/gr_vi_vote.jsonl",
+        "qr_vi_vote": "data/aug/qr_vi_vote.jsonl",
+        "gr_rest_vote": "data/aug/gr_rest_vote.jsonl",
+        "qr_rest_vote": "data/aug/qr_rest_vote.jsonl",
+        "gr_laptop_vote": "data/aug/gr_laptop_vote.jsonl",
+        "qr_laptop_vote": "data/aug/qr_laptop_vote.jsonl"
       },
       "targets": [
         {
