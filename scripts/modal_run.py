@@ -9,7 +9,9 @@ One container per job on an NVIDIA T4 (the Kaggle GPU; precision as there), the 
 
 The jobs are those of the session in experiments/run_plan.json of that commit (--jobs picks a subset). The Kaggle
 session must be withdrawn first (notebook deleted, bot session cancelled), or the same seed runs twice.
-Gated models (vinai/phobert-base-v2) read HF_TOKEN from the Modal secret asqp-hf.
+Gated models (vinai/phobert-base-v2) read HF_TOKEN from the Modal secret asqp-hf; ASQP_NO_SECRET=1 runs without it
+(the Paraphrase students need no gated model). --session 0 takes the jobs of all sessions of the plan.
+A job is stopped (exit code 124) after --max-factor times its estimate, so that a hanging job cannot spend on.
 The zip has the layout of a Kaggle session zip: outputs/<run>/seed_<s>/ (no checkpoint), outputs/_logs/<job>.log,
 outputs/_job_times/<tag>.tsv (job, minutes, exit code, tag) and outputs/_sessions/<tag>/session.json.
 """
@@ -17,7 +19,9 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 import time
 import zipfile
@@ -28,6 +32,8 @@ import modal
 ROOT = Path(__file__).resolve().parents[1]
 COMMIT = os.environ.get("ASQP_COMMIT", "")
 GPU = os.environ.get("ASQP_GPU", "T4")
+NO_SECRET = os.environ.get("ASQP_NO_SECRET", "")
+SECRETS = [] if NO_SECRET else [modal.Secret.from_name("asqp-hf")]
 app = modal.App("asqp-runs")
 runs = modal.Volume.from_name("asqp-runs", create_if_missing=True)
 hf_cache = modal.Volume.from_name("asqp-hf-cache", create_if_missing=True)
@@ -53,7 +59,7 @@ def _checkout():
 
 image = (modal.Image.debian_slim(python_version="3.12")
          .pip_install("torch==2.11.0", "transformers==4.57.6", "sentencepiece", "protobuf", "numpy", "pyvi")
-         .env({"PYTHONUNBUFFERED": "1", "HF_HOME": "/hf"}))
+         .env({"PYTHONUNBUFFERED": "1", "HF_HOME": "/hf", "ASQP_NO_SECRET": NO_SECRET}))
 tree = _checkout() if modal.is_local() else None
 if tree:
     image = image.add_local_dir(tree, "/repo_src")
@@ -70,7 +76,15 @@ def _run_job(job, tag):
     with open(log, "w") as lf:
         lf.write(f"[modal] {job['id']} on {gpu}, commit {(work / 'COMMIT').read_text()}\n")
         lf.flush()
-        rc = subprocess.call(job["command"], shell=True, cwd=work, stdout=lf, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(job["command"], shell=True, cwd=work, stdout=lf, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+        try:
+            rc = proc.wait(timeout=job["max_min"] * 60 if job.get("max_min") else None)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+            rc = 124
+            lf.write(f"[modal] stopped after {job['max_min']} minutes\n")
     mins = (time.time() - t0) / 60
     dest = Path("/runs") / tag
     for rel in job["outputs"] + [str(log.relative_to(work))]:
@@ -89,13 +103,13 @@ def _run_job(job, tag):
 
 
 @app.function(image=image, gpu=GPU, timeout=24 * 3600, volumes={"/runs": runs, "/hf": hf_cache},
-              secrets=[modal.Secret.from_name("asqp-hf")])
+              secrets=SECRETS)
 def run_job(job: dict, tag: str):
     return _run_job(job, tag)
 
 
 @app.function(image=image, gpu=GPU, timeout=1800, volumes={"/runs": runs, "/hf": hf_cache},
-              secrets=[modal.Secret.from_name("asqp-hf")])
+              secrets=SECRETS)
 def smoke_job(command: str):
     return _run_job({"id": "smoke:s42", "outputs": ["outputs/_smoke/seed_42"], "command": command}, "_smoke")
 
@@ -114,12 +128,16 @@ def smoke(ec: bool = False):
 
 
 @app.local_entrypoint()
-def launch(session: int, tag: str, jobs: str = ""):
+def launch(session: int, tag: str, jobs: str = "", max_factor: float = 2.1):
     plan = _plan()
-    sess = next(s for s in plan["sessions"] if s["session"] == session)
-    ids = [j for j in sess["jobs"] if not jobs or j in jobs.split(",")]
+    pool = [j for s in plan["sessions"] if session in (0, s["session"]) for j in s["jobs"]]
+    want = [j for j in jobs.split(",") if j]
+    if set(want) - set(pool):
+        raise SystemExit(f"not in the plan: {sorted(set(want) - set(pool))}")
+    ids = [j for j in pool if not want or j in want]
     print(f"{plan['round']} s{session} at {COMMIT}: {len(ids)} jobs on {GPU} -> volume asqp-runs/{tag}")
-    calls = [run_job.spawn(plan["jobs"][j], tag) for j in ids]
+    calls = [run_job.spawn({**plan["jobs"][j], "max_min": round(plan["jobs"][j]["est_min"] * max_factor)}, tag)
+             for j in ids]
     meta = {"tag": tag, "commit": subprocess.run(["git", "rev-parse", COMMIT], cwd=ROOT, capture_output=True,
                                                  text=True).stdout.strip(),
             "round": plan["round"], "session": session, "jobs": ids, "gpus": [f"Modal {GPU}"],
@@ -149,7 +167,7 @@ def status(tag: str):
 @app.local_entrypoint()
 def fetch(tag: str):
     with tempfile.TemporaryDirectory() as d:
-        subprocess.run(["modal", "volume", "get", "asqp-runs", f"/{tag}", d], check=True)
+        subprocess.run([sys.executable, "-m", "modal", "volume", "get", "--force", "asqp-runs", f"/{tag}", d], check=True)
         base = Path(d) / tag
         times = sorted((base / "outputs/_job_times").glob("*.tsv"))
         rows = "".join(t.read_text() for t in times)
