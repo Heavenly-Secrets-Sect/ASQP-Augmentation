@@ -22,10 +22,11 @@ FILES = ["scripts/orig_paraphrase.py", "data/acos/rest", "data/acos/laptop", "da
          "data/aug/acos_rest_ada_joint.jsonl", "data/aug/acos_laptop_ada_joint.jsonl"]
 app = modal.App("asqp-orig-paraphrase")
 runs = modal.Volume.from_name("asqp-runs", create_if_missing=True)
-image = (modal.Image.debian_slim(python_version="3.9").apt_install("git")
-         .pip_install("torch==2.8.0", "transformers==4.0.0", "pytorch_lightning==0.8.1", "sentencepiece==0.1.96", "numpy==1.23.5", "protobuf==3.20.3", "setuptools==69.5.1", "tensorboard==2.11.2")
-         .run_commands("pip install -q --target /opt/hub huggingface_hub==0.24.7",
-                       f"PYTHONPATH=/opt/hub python -c \"from huggingface_hub import snapshot_download as d; d('{T5[0]}', revision='{T5[1]}', local_dir='/T5-base', allow_patterns=['config.json', 'pytorch_model.bin', 'spiece.model'])\"",
+PY = "/v39/bin/python"  # Python 3.9: the last one with a wheel of tokenizers 0.9.4; Modal itself needs a newer one
+image = (modal.Image.debian_slim(python_version="3.12").apt_install("git").pip_install("uv", "huggingface_hub")
+         .run_commands("uv venv --python 3.9 --python-preference only-managed /v39",
+                       f"uv pip install --python {PY} torch==2.8.0 transformers==4.0.0 pytorch_lightning==0.8.1 sentencepiece==0.1.96 numpy==1.23.5 protobuf==3.20.3 setuptools==69.5.1 tensorboard==2.11.2",
+                       f"python -c \"from huggingface_hub import snapshot_download as d; d('{T5[0]}', revision='{T5[1]}', local_dir='/T5-base', allow_patterns=['config.json', 'pytorch_model.bin', 'spiece.model'])\"",
                        f"git clone -q https://github.com/IsakZhang/ABSA-QUAD.git /absa && cd /absa && git checkout -q {SHA}")
          .env({"PYTHONUNBUFFERED": "1", "TOKENIZERS_PARALLELISM": "false"}))
 if modal.is_local() and COMMIT:
@@ -53,9 +54,9 @@ def group(tag: str, name: str, seeds: list, max_min: float, limit: int = 0, epoc
         log = open(dest / f"_logs/op_{name}_{s}.log", "w")
         log.write(f"[modal] op_{name}_{s}, commit {Path('/repo_src/COMMIT').read_text()}, {len(seeds)} seeds side by side\n"); log.flush()
         base = f"--code {code} --dataset {d} --arm {arm}" + (f" --limit {limit}" if limit else "")
-        cmd = (f"python /repo_src/scripts/orig_paraphrase.py prepare {base} && cd {code} && python main.py --task asqp --dataset acos_{name} --model_name_or_path /T5-base --n_gpu 0 --do_train --do_direct_eval "
+        cmd = (f"{PY} /repo_src/scripts/orig_paraphrase.py prepare {base} && cd {code} && {PY} main.py --task asqp --dataset acos_{name} --model_name_or_path /T5-base --n_gpu 0 --do_train --do_direct_eval "
                f"--train_batch_size 16 --gradient_accumulation_steps 1 --eval_batch_size 16 --learning_rate 3e-4 --num_train_epochs {epochs} --seed {s} 2>&1 | tr '\\r' '\\n' | awk 'NR%200==1 || !/it\\/s/' && "
-               f"python /repo_src/scripts/orig_paraphrase.py collect {base} --seed {s} --out outputs/op_{name}/seed_{s}")
+               f"{PY} /repo_src/scripts/orig_paraphrase.py collect {base} --seed {s} --out outputs/op_{name}/seed_{s}")
         procs[s] = (subprocess.Popen(["bash", "-o", "pipefail", "-c", cmd], stdout=log, stderr=subprocess.STDOUT, start_new_session=True), log)
     for s, (p, log) in procs.items():
         try:
