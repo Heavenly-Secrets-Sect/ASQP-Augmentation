@@ -66,10 +66,11 @@ def main():
     assert len(r["outputs"]) == len(test)
     out = ROOT / a.out; out.mkdir(parents=True, exist_ok=True)
     n = lambda s: s.lower() if s.lower() == "null" else s
+    pol = {"great": "positive", "bad": "negative", "ok": "neutral"}  # the released parser leaves the word of the template
     with open(out / "test_predictions.jsonl", "w", encoding="utf-8") as f:
         for x, o, p in zip(test, r["outputs"], r["preds"]):  # preds: (category, aspect, polarity, opinion) as parsed by the released code
             f.write(json.dumps({"id": x["id"], "gold": [[cat(q["category"]), q["aspect"], q["opinion"], q["polarity"]] for q in x["quads"]],
-                                "pred": [[c, n(at), n(ot), s] for c, at, s, ot in p], "output": o}, ensure_ascii=False) + "\n")
+                                "pred": [[c, n(at), n(ot), pol.get(s, s)] for c, at, s, ot in p], "output": o}, ensure_ascii=False) + "\n")
     import platform
     from importlib.metadata import version
     import torch

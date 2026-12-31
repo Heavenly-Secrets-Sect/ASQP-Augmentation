@@ -40,7 +40,7 @@ if modal.is_local() and COMMIT:
     image = image.add_local_dir(tree, "/repo_src")
 
 
-@app.function(image=image, gpu="RTX-PRO-6000", cpu=8, memory=32768, timeout=8 * 3600, volumes={"/runs": runs})
+@app.function(image=image, gpu="RTX-PRO-6000", cpu=4, memory=16384, timeout=8 * 3600, volumes={"/runs": runs})
 def group(tag: str, name: str, seeds: list, max_min: float, limit: int = 0, epochs: int = 20):
     import shutil
     d, arm = name.split("_")
