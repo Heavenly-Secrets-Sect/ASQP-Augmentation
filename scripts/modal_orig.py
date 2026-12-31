@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1] if modal.is_local() else Path("/repo_
 COMMIT = os.environ.get("ASQP_COMMIT", "")
 SHA = "ce4d4a51fc5b1abf67a315e8d15296880af3c326"
 T5 = ("google-t5/t5-base", "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1")
-FILES = ["scripts/orig_paraphrase.py", "data/acos/rest", "data/acos/laptop", "data/aug/cv_rest_vote.jsonl", "data/aug/cv_laptop_vote.jsonl",
+FILES = ["scripts/orig_paraphrase.py", "scripts/orig_compat.py", "data/acos/rest", "data/acos/laptop", "data/aug/cv_rest_vote.jsonl", "data/aug/cv_laptop_vote.jsonl",
          "data/aug/acos_rest_ada_joint.jsonl", "data/aug/acos_laptop_ada_joint.jsonl"]
 app = modal.App("asqp-orig-paraphrase")
 runs = modal.Volume.from_name("asqp-runs", create_if_missing=True)
@@ -54,7 +54,7 @@ def group(tag: str, name: str, seeds: list, max_min: float, limit: int = 0, epoc
         log = open(dest / f"_logs/op_{name}_{s}.log", "w")
         log.write(f"[modal] op_{name}_{s}, commit {Path('/repo_src/COMMIT').read_text()}, {len(seeds)} seeds side by side\n"); log.flush()
         base = f"--code {code} --dataset {d} --arm {arm}" + (f" --limit {limit}" if limit else "")
-        cmd = (f"{PY} /repo_src/scripts/orig_paraphrase.py prepare {base} && cd {code} && {PY} main.py --task asqp --dataset acos_{name} --model_name_or_path /T5-base --n_gpu 0 --do_train --do_direct_eval "
+        cmd = (f"{PY} /repo_src/scripts/orig_paraphrase.py prepare {base} && cd {code} && {PY} /repo_src/scripts/orig_compat.py main.py --task asqp --dataset acos_{name} --model_name_or_path /T5-base --n_gpu 0 --do_train --do_direct_eval "
                f"--train_batch_size 16 --gradient_accumulation_steps 1 --eval_batch_size 16 --learning_rate 3e-4 --num_train_epochs {epochs} --seed {s} 2>&1 | tr '\\r' '\\n' | awk 'NR%200==1 || !/it\\/s/' && "
                f"{PY} /repo_src/scripts/orig_paraphrase.py collect {base} --seed {s} --out outputs/op_{name}/seed_{s}")
         procs[s] = (subprocess.Popen(["bash", "-o", "pipefail", "-c", cmd], stdout=log, stderr=subprocess.STDOUT, start_new_session=True), log)
