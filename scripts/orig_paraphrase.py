@@ -71,12 +71,11 @@ def main():
             f.write(json.dumps({"id": x["id"], "gold": [[cat(q["category"]), q["aspect"], q["opinion"], q["polarity"]] for q in x["quads"]],
                                 "pred": [[c, n(at), n(ot), s] for c, at, s, ot in p], "output": o}, ensure_ascii=False) + "\n")
     import platform
-    import pytorch_lightning
+    from importlib.metadata import version
     import torch
-    import transformers
     json.dump({"code": SHA, "dataset": a.dataset, "arm": a.arm, "seed": a.seed, "limit": a.limit, "aug_path": AUG[a.arm](a.dataset), "n_train": sum(1 for _ in open(code / f"data/{name}/train.txt")),
                "released_scorer": r["scores"], "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
-               "versions": {"python": platform.python_version(), "torch": torch.__version__, "transformers": transformers.__version__, "pytorch_lightning": pytorch_lightning.__version__}},
+               "versions": {"python": platform.python_version(), "torch": torch.__version__, **{k: version(k) for k in ("transformers", "pytorch_lightning", "tokenizers", "sentencepiece")}}},
               open(out / "run_config.json", "w"), indent=1)
 
 
