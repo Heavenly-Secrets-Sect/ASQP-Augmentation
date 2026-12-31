@@ -25,7 +25,7 @@ runs = modal.Volume.from_name("asqp-runs", create_if_missing=True)
 PY = "/v39/bin/python"  # Python 3.9: the last one with a wheel of tokenizers 0.9.4; Modal itself needs a newer one
 image = (modal.Image.debian_slim(python_version="3.12").apt_install("git").pip_install("uv", "huggingface_hub")
          .run_commands("uv venv --python 3.9 --python-preference only-managed /v39",
-                       f"uv pip install --python {PY} torch==2.8.0 transformers==4.0.0 pytorch_lightning==0.8.1 sentencepiece==0.1.96 numpy==1.23.5 protobuf==3.20.3 setuptools==69.5.1 tensorboard==2.11.2",
+                       f"uv pip install --python {PY} torch==2.8.0 transformers==4.0.0 pytorch_lightning==0.8.1 sentencepiece==0.1.96 numpy==1.23.5 protobuf==3.20.3 setuptools==69.5.1 tensorboard==2.11.2 six",
                        f"python -c \"from huggingface_hub import snapshot_download as d; d('{T5[0]}', revision='{T5[1]}', local_dir='/T5-base', allow_patterns=['config.json', 'pytorch_model.bin', 'spiece.model'])\"",
                        f"git clone -q https://github.com/IsakZhang/ABSA-QUAD.git /absa && cd /absa && git checkout -q {SHA}")
          .env({"PYTHONUNBUFFERED": "1", "TOKENIZERS_PARALLELISM": "false"}))
