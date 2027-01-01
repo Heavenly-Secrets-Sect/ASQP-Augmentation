@@ -4,13 +4,15 @@ registered analyses are done. Writes the LaTeX rows of Table tab:boot and prints
 """
 import json
 import re
+import zlib
+from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 
 import numpy as np
 from scipy import stats
 
 A = (42, 123, 2024, 7, 99); T = A + (11, 13, 17, 19, 23); X = T + (29, 31, 37, 41, 43, 47, 53, 59)
-B, rng = 10000, np.random.default_rng(0)
+B, K = 10000, 20  # 20 batches of 10,000 samples: the limits vary by about 0.01 between repetitions
 D = ("vi", "rest", "laptop")
 
 
@@ -28,14 +30,17 @@ def load(run, seeds):
 f1 = lambda c: 200 * c[:, :, 0].sum(1) / c[:, :, 1].sum(1)
 
 
-def contrast(a, b):
-    a, b = load(*a), load(*b); m = a.shape[1]; x, y = f1(a), f1(b)
+def contrast(a0, b0):
+    a, b = load(*a0), load(*b0); m = a.shape[1]; x, y = f1(a), f1(b)
     ci = stats.ttest_ind(x, y, equal_var=False).confidence_interval()
-    w = rng.multinomial(m, [1 / m] * m, size=B).astype(float).T
-    F = lambda c: 200 * (c[:, :, 0] @ w) / (c[:, :, 1] @ w)
+    rng = np.random.default_rng(zlib.crc32(repr((a0, b0)).encode())); rv, bo = [], []
     R = lambda M: np.take_along_axis(M, rng.integers(0, M.shape[0], (M.shape[0], B)), 0).mean(0)
-    fa, fb = F(a), F(b); q = lambda z: tuple(np.percentile(z, [2.5, 97.5]))
-    return x.mean() - y.mean(), (ci.low, ci.high), q(fa.mean(0) - fb.mean(0)), q(R(fa) - R(fb))
+    for _ in range(K):
+        w = rng.multinomial(m, [1 / m] * m, size=B).astype(float).T
+        fa, fb = (200 * (c[:, :, 0] @ w) / (c[:, :, 1] @ w) for c in (a, b))
+        rv.append(fa.mean(0) - fb.mean(0)); bo.append(R(fa) - R(fb))
+    q = lambda z: tuple(np.percentile(np.concatenate(z), [2.5, 97.5]))
+    return x.mean() - y.mean(), (ci.low, ci.high), q(rv), q(bo)
 
 
 own = lambda d: (f"cv_{d}_v2", A if d == "vi" else X)
@@ -65,30 +70,38 @@ ROWS = [
     ("Own labels $-$ gold only", q35("prop"), q35("none")),
     ("Own labels $-$ Copy", q35("prop"), q35("copy")),
 ]
-tx = lambda v: f"{v:.1f}".replace("-0.0", "0.0").replace("-", "$-$")
-tex = []
-for name, a, b in ROWS:
-    if a is None:
-        tex.append(f"\\midrule\n\\multicolumn{{7}}{{@{{}}l}}{{\\emph{{{name}}}}} \\\\"); print(f"== {name}"); continue
-    cells = []
-    for d in D:
-        u, v = a(d), b(d)
-        if u is None or v is None:
-            cells += ["--", "--"]; continue
-        m, s, r, j = contrast(u, v)
-        print(f"{d:6s} {name:42s} {m:+.2f} seeds [{s[0]:+.2f}, {s[1]:+.2f}] reviews [{r[0]:+.2f}, {r[1]:+.2f}] both [{j[0]:+.2f}, {j[1]:+.2f}] n {len(u[1])}/{len(v[1])}")
-        cells += [f"{tx(r[0])}, {tx(r[1])}", f"{tx(j[0])}, {tx(j[1])}"]
-    tex.append(f"{name} & " + " & ".join(cells) + r" \\")
-print("== cross-implementation comparisons")
-for d in D[1:]:
-    for n, a, b in (("released gold - reimpl. gold (10)", (f"op_{d}_none", A), (f"ac_{d}_none", T)), ("MvP (18) - released gold", (f"al_{d}_mvp", X), (f"op_{d}_none", A)), ("reimpl. Copy (18) - released gold", (f"cp_{d}_copy", X), (f"op_{d}_none", A)),
-                    ("instruction prefix, gold - released gold", (f"{'pf'}_{d}_none", A), (f"op_{d}_none", A))):
-        try:
-            m, s, r, j = contrast(a, b)
-        except FileNotFoundError:
-            print(d, n, "run not found", a[0]); continue
-        print(f"{d:6s} {n:42s} {m:+.2f} seeds [{s[0]:+.2f}, {s[1]:+.2f}] reviews [{r[0]:+.2f}, {r[1]:+.2f}] both [{j[0]:+.2f}, {j[1]:+.2f}]")
-    L = [(1, f1(load(f"ab_{d}_deford", A))), (-1, f1(load(f"ac_{d}_none", X))), (-1, f1(load(f"op_{d}_prop", A))), (1, f1(load(f"op_{d}_none", A)))]  # difference of the gains, stored order in both
-    m = sum(s * x.mean() for s, x in L); v = [x.var(ddof=1) / len(x) for _, x in L]; se = sum(v) ** .5; df = sum(v) ** 2 / sum(a * a / (len(x) - 1) for a, (_, x) in zip(v, L)); h = stats.t.ppf(.975, df) * se
-    print(f"{d:6s} {'gain reimpl. - gain released, stored order':42s} {m:+.2f} seeds [{m - h:+.2f}, {m + h:+.2f}]")
-open("outputs/_analysis/bootstrap_table.tex", "w").write("\n".join(tex) + "\n")
+def job(p):
+    return p, contrast(*p)
+
+
+if __name__ == "__main__":
+    pairs = [(a(d), b(d)) for _, a, b in ROWS if a for d in D if a(d) and b(d)]
+    with ProcessPoolExecutor(6) as ex:
+        res = dict(ex.map(job, pairs))
+    tx = lambda v: f"{v:.{2 if abs(v) < .1 else 1}f}".replace("-", "$-$")  # two decimals near zero
+    tex = []
+    for name, a, b in ROWS:
+        if a is None:
+            tex.append(f"\\midrule\n\\multicolumn{{7}}{{@{{}}l}}{{\\emph{{{name}}}}} \\\\"); print(f"== {name}"); continue
+        cells = []
+        for d in D:
+            u, v = a(d), b(d)
+            if u is None or v is None:
+                cells += ["--", "--"]; continue
+            m, s, r, j = res[u, v]
+            print(f"{d:6s} {name:42s} {m:+.2f} seeds [{s[0]:+.2f}, {s[1]:+.2f}] reviews [{r[0]:+.2f}, {r[1]:+.2f}] both [{j[0]:+.2f}, {j[1]:+.2f}] n {len(u[1])}/{len(v[1])}")
+            cells += [f"{tx(r[0])}, {tx(r[1])}", f"{tx(j[0])}, {tx(j[1])}"]
+        tex.append(f"{name} & " + " & ".join(cells) + r" \\")
+    print("== cross-implementation comparisons")
+    for d in D[1:]:
+        for n, a, b in (("released gold - reimpl. gold (10)", (f"op_{d}_none", A), (f"ac_{d}_none", T)), ("MvP (18) - released gold", (f"al_{d}_mvp", X), (f"op_{d}_none", A)), ("reimpl. Copy (18) - released gold", (f"cp_{d}_copy", X), (f"op_{d}_none", A)),
+                        ("Gemma-7B, gold - compact proposed", (f"llm/{d}_none", A), (f"cv_{d}_v2", A))):
+            try:
+                m, s, r, j = contrast(a, b)
+            except FileNotFoundError:
+                continue
+            print(f"{d:6s} {n:42s} {m:+.2f} seeds [{s[0]:+.2f}, {s[1]:+.2f}] reviews [{r[0]:+.2f}, {r[1]:+.2f}] both [{j[0]:+.2f}, {j[1]:+.2f}]")
+        L = [(1, f1(load(f"ab_{d}_deford", A))), (-1, f1(load(f"ac_{d}_none", X))), (-1, f1(load(f"op_{d}_prop", A))), (1, f1(load(f"op_{d}_none", A)))]  # difference of the gains, stored order in both
+        m = sum(s * x.mean() for s, x in L); v = [x.var(ddof=1) / len(x) for _, x in L]; se = sum(v) ** .5; df = sum(v) ** 2 / sum(a * a / (len(x) - 1) for a, (_, x) in zip(v, L)); h = stats.t.ppf(.975, df) * se
+        print(f"{d:6s} {'gain reimpl. - gain released, stored order':42s} {m:+.2f} seeds [{m - h:+.2f}, {m + h:+.2f}]")
+    open("outputs/_analysis/bootstrap_table.tex", "w").write("\n".join(tex) + "\n")
