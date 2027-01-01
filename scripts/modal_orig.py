@@ -19,7 +19,7 @@ COMMIT = os.environ.get("ASQP_COMMIT", "")
 SHA = "ce4d4a51fc5b1abf67a315e8d15296880af3c326"
 T5 = ("google-t5/t5-base", "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1")
 FILES = ["scripts/orig_paraphrase.py", "scripts/orig_compat.py", "data/acos/rest", "data/acos/laptop", "data/aug/cv_rest_vote.jsonl", "data/aug/cv_laptop_vote.jsonl",
-         "data/aug/acos_rest_ada_joint.jsonl", "data/aug/acos_laptop_ada_joint.jsonl"]
+         "data/aug/acos_rest_ada_joint.jsonl", "data/aug/acos_laptop_ada_joint.jsonl", "data/aug/cp_rest_copy.jsonl", "data/aug/cp_laptop_copy.jsonl"]
 app = modal.App("asqp-orig-paraphrase")
 runs = modal.Volume.from_name("asqp-runs", create_if_missing=True)
 PY = "/v39/bin/python"  # Python 3.9: the last one with a wheel of tokenizers 0.9.4; Modal itself needs a newer one

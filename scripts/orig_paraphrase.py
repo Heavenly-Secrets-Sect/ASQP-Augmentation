@@ -21,7 +21,8 @@ EDITS = {
     ],
 }
 ROOT = Path(__file__).resolve().parents[1]
-AUG = {"none": lambda d: [], "prop": lambda d: [f"data/aug/cv_{d}_vote.jsonl", f"data/aug/acos_{d}_ada_joint.jsonl"]}  # the training data of the proposed method
+AUG = {"none": lambda d: [], "prop": lambda d: [f"data/aug/cv_{d}_vote.jsonl", f"data/aug/acos_{d}_ada_joint.jsonl"],  # the training data of the proposed method
+       "copy": lambda d: [f"data/aug/cp_{d}_copy.jsonl"]}  # the size-matched Copy control of the main study
 
 
 def rows(p):
