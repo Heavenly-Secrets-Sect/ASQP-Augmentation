@@ -5,13 +5,19 @@
   "data/acos/laptop",
   "data/acos/rest",
   "data/aug/acos_laptop_ada_joint.jsonl",
+  "data/aug/acos_laptop_eda.jsonl",
+  "data/aug/acos_laptop_genda.jsonl",
   "data/aug/acos_laptop_pool_train.jsonl",
   "data/aug/acos_rest_ada_joint.jsonl",
+  "data/aug/acos_rest_eda.jsonl",
+  "data/aug/acos_rest_genda.jsonl",
   "data/aug/acos_rest_pool_train.jsonl",
   "data/aug/ada_joint.jsonl",
   "data/aug/cv_laptop_vote.jsonl",
   "data/aug/cv_rest_vote.jsonl",
   "data/aug/cv_vi_vote.jsonl",
+  "data/aug/eda.jsonl",
+  "data/aug/genda.jsonl",
   "data/aug/st_pool_train.jsonl",
   "data/restaurant_v1"
  ],
@@ -499,6 +505,261 @@
     {
      "image": "q35",
      "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_mvpt/seed_99 --tuple_order text --epochs 1 --aug_path data/aug/cv_laptop_vote.jsonl data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_rest_42": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), rest, seed 42 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_eda/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_genda/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 42 --out_dir outputs/llm35/rest_ada/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_vi_42": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), vi, seed 42 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_eda/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_genda/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 42 --out_dir outputs/llm35/vi_ada/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_laptop_42": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), laptop, seed 42 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_eda/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_genda/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 42 --out_dir outputs/llm35/laptop_ada/seed_42 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_rest_123": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), rest, seed 123 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_eda/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_genda/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 123 --out_dir outputs/llm35/rest_ada/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_vi_123": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), vi, seed 123 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_eda/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_genda/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 123 --out_dir outputs/llm35/vi_ada/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_laptop_123": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), laptop, seed 123 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_eda/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_genda/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 123 --out_dir outputs/llm35/laptop_ada/seed_123 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_rest_2024": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), rest, seed 2024 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_eda/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_genda/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 2024 --out_dir outputs/llm35/rest_ada/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_vi_2024": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), vi, seed 2024 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_eda/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_genda/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 2024 --out_dir outputs/llm35/vi_ada/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_laptop_2024": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), laptop, seed 2024 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_eda/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_genda/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 2024 --out_dir outputs/llm35/laptop_ada/seed_2024 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_rest_7": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), rest, seed 7 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_eda/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_genda/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 7 --out_dir outputs/llm35/rest_ada/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_vi_7": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), vi, seed 7 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_eda/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_genda/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 7 --out_dir outputs/llm35/vi_ada/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_laptop_7": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), laptop, seed 7 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_eda/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_genda/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 7 --out_dir outputs/llm35/laptop_ada/seed_7 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_rest_99": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), rest, seed 99 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_eda/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_genda/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset rest --seed 99 --out_dir outputs/llm35/rest_ada/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/acos_rest_ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_vi_99": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), vi, seed 99 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_eda/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_genda/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset vi --seed 99 --out_dir outputs/llm35/vi_ada/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/ada_joint.jsonl"
+    }
+   ]
+  },
+  "s35b_laptop_99": {
+   "what": "Qwen3.5-9B, gold + EDA, gold + GenDA, gold + ADA (5 epochs each), laptop, seed 99 (experiments/PREREG_qwen35_baselines_2027-01-01.md)",
+   "steps": [
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_eda/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_eda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_genda/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_genda.jsonl"
+    },
+    {
+     "image": "q35",
+     "command": "python -u llm/inlg.py train --profile qwen35 --backend unsloth --offline 1 --model $KM_QWEN35 --rank 32 --lora_alpha 16 --test_beams 1 --test_batch 64 --dataset laptop --seed 99 --out_dir outputs/llm35/laptop_ada/seed_99 --tuple_order text --epochs 5 --aug_path data/aug/acos_laptop_ada_joint.jsonl"
     }
    ]
   }
