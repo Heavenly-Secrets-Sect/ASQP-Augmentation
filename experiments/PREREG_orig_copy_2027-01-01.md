@@ -20,3 +20,6 @@ The runs of `prop` read the quads in the order in which the files store them; th
 - Not significant: an advantage over copies was not shown with the released code on that dataset; for Restaurant, this is stated next to the gain over the gold data and wherever that gain is claimed.
 - Significant and negative: reported in the same places.
 - The weakness above is stated in each case. No seed, dataset or setting is added after the scores are seen, except that `prop` in text order may be run as a separate, separately registered study. A run that stops for technical reasons is repeated with the same seed.
+
+## Correction (2027-01-01, before any Copy run was scored)
+The shares of multi-quad texts in text order given above were computed with another rule (the aspect first) than the one of the method (`text_order` in `src/asqp_common.py`, the first character of the aspect or the opinion). With the rule of the method, they are 58 % of the voted and 74 % of the joined texts on Restaurant, and 58 % and 86 % on Laptop. The tests and the wording are unchanged.
