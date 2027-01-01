@@ -60,8 +60,11 @@ ROWS = [
     ("Qwen4 as writer $-$ unaugmented", lambda d: (f"qr_{d}", A), base),
     ("Labels of Qwen3.5-9B $-$ proposed", lambda d: (f"ls_{d}_ft", A), lambda d: (f"cv_{d}_v2", A)),
     ("Released Paraphrase code", None, None),
-    ("Proposed $-$ gold only", op("prop"), op("none")),
-    ("Proposed $-$ Copy", op("prop"), op("copy")),
+    ("Proposed $-$ gold only", op("propt"), op("none")),  # propt: text order, the complete method; prop: stored order, run first
+    ("Proposed $-$ Copy", op("propt"), op("copy")),
+    ("Proposed $-$ stored order", op("propt"), op("prop")),
+    ("Stored order $-$ gold only", op("prop"), op("none")),
+    ("Stored order $-$ Copy", op("prop"), op("copy")),
     ("Copy $-$ gold only", op("copy"), op("none")),
     ("Proposed (reimpl.) $-$ gold only", own, op("none")),
     ("Qwen3.5-9B", None, None),
@@ -101,7 +104,8 @@ if __name__ == "__main__":
             except FileNotFoundError:
                 continue
             print(f"{d:6s} {n:42s} {m:+.2f} seeds [{s[0]:+.2f}, {s[1]:+.2f}] reviews [{r[0]:+.2f}, {r[1]:+.2f}] both [{j[0]:+.2f}, {j[1]:+.2f}]")
-        L = [(1, f1(load(f"ab_{d}_deford", A))), (-1, f1(load(f"ac_{d}_none", X))), (-1, f1(load(f"op_{d}_prop", A))), (1, f1(load(f"op_{d}_none", A)))]  # difference of the gains, stored order in both
-        m = sum(s * x.mean() for s, x in L); v = [x.var(ddof=1) / len(x) for _, x in L]; se = sum(v) ** .5; df = sum(v) ** 2 / sum(a * a / (len(x) - 1) for a, (_, x) in zip(v, L)); h = stats.t.ppf(.975, df) * se
-        print(f"{d:6s} {'gain reimpl. - gain released, stored order':42s} {m:+.2f} seeds [{m - h:+.2f}, {m + h:+.2f}]")
+        for n, r, o in (("stored order", (f"ab_{d}_deford", A), "prop"), ("text order", (f"cv_{d}_v2", X), "propt")):  # difference of the gains, same quad order in both
+            L = [(1, f1(load(*r))), (-1, f1(load(f"ac_{d}_none", X))), (-1, f1(load(f"op_{d}_{o}", A))), (1, f1(load(f"op_{d}_none", A)))]
+            m = sum(s * x.mean() for s, x in L); v = [x.var(ddof=1) / len(x) for _, x in L]; se = sum(v) ** .5; df = sum(v) ** 2 / sum(a * a / (len(x) - 1) for a, (_, x) in zip(v, L)); h = stats.t.ppf(.975, df) * se
+            print(f"{d:6s} {'gain reimpl. - gain released, ' + n:42s} {m:+.2f} seeds [{m - h:+.2f}, {m + h:+.2f}]")
     open("outputs/_analysis/bootstrap_table.tex", "w").write("\n".join(tex) + "\n")
