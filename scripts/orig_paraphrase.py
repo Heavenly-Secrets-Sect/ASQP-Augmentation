@@ -22,6 +22,7 @@ EDITS = {
 }
 ROOT = Path(__file__).resolve().parents[1]
 AUG = {"none": lambda d: [], "prop": lambda d: [f"data/aug/cv_{d}_vote.jsonl", f"data/aug/acos_{d}_ada_joint.jsonl"],  # the training data of the proposed method
+       "propt": lambda d: AUG["prop"](d),  # the same data with the quads of every training target in text order, as in the proposed method
        "copy": lambda d: [f"data/aug/cp_{d}_copy.jsonl"]}  # the size-matched Copy control of the main study
 
 
@@ -57,6 +58,13 @@ def main():
                     t = t.replace(old, new)
             (code / f).write_text(t, encoding="utf-8")
         train = rows(f"data/acos/{a.dataset}/train.jsonl") + [x for p in AUG[a.arm](a.dataset) for x in rows(p)]
+        if a.arm == "propt":
+            import sys
+            sys.path.insert(0, str(ROOT / "src"))
+            from asqp_common import text_order
+            n = sum(text_order(x["text"], x["quads"]) != x["quads"] for x in train)
+            train = [{**x, "quads": text_order(x["text"], x["quads"])} for x in train]
+            print("targets reordered:", n)
         d = code / "data" / name; d.mkdir(parents=True, exist_ok=True)
         for sp, xs in (("train", train[: a.limit or None]), ("dev", rows(f"data/acos/{a.dataset}/dev.jsonl")), ("test", test)):
             (d / f"{sp}.txt").write_text("".join(line(x) + "\n" for x in xs), encoding="utf-8")
